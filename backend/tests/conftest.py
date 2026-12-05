@@ -33,8 +33,11 @@ class RouterTransport(httpx.AsyncBaseTransport):
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path) -> Settings:
+    """Varsayılan: geçici SQLite, oturum kapalı. Oturum testleri bunu açar."""
     return Settings(
+        database_url=f"sqlite:///{(tmp_path / 'mihenk.db').as_posix()}",
+        auth_enabled=False,
         env="test",
         secret_key="test-secret-key-0123456789-abcdefghijklmnop",
         public_base_url=f"http://{PLATFORM_HOST}",

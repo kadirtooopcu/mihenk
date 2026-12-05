@@ -602,6 +602,18 @@ $("stop").addEventListener("click", async () => {
 
 (async function init() {
   try { meta = await api("/api/v1/meta"); } catch { /* varsayılan */ }
+  if (meta.auth_enabled) {
+    try { await api("/api/v1/auth/me"); } catch {
+      // Oturum çerezi aynı makinedeki panelden gelir (çerezler porta bağlı değildir).
+      const link = el("a", { href: `${meta.panel_url}/login` }, "Panelde oturum açın");
+      const note = el("div", { class: "auth-gate" }, "Bu sayfa için oturum gerekiyor. ", link,
+        ", sonra bu sayfayı yenileyin.");
+      note.style.cssText = "margin:16px auto;max-width:720px;padding:14px 18px;border-radius:12px;" +
+        "background:#fff4e5;color:#7a4b00;border:1px solid #f5c26b;font-weight:600";
+      document.body.prepend(note);
+      return;
+    }
+  }
   $("repeat").max = Math.min(meta.max_repeat, 20);
   try {
     scenarios = await api("/api/v1/scenarios");

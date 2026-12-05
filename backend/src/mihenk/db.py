@@ -19,6 +19,7 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
+    func,
     select,
     update,
 )
@@ -31,7 +32,11 @@ from sqlalchemy.orm import (
     sessionmaker,
 )
 
-from mihenk.domain import Run, RunStatus
+from mihenk.domain import Run, RunStatus, new_id
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 class Base(DeclarativeBase):
@@ -100,6 +105,29 @@ class ToolCallRow(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     attempt: Mapped[AttemptRow] = relationship(back_populates="tool_calls")
+
+
+class UserRow(Base):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TargetRow(Base):
+    """Test edilmesine izin verilen ajan (kullanıcının kendi ajanı)."""
+
+    __tablename__ = "targets"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    url: Mapped[str] = mapped_column(Text)
+    adapter: Mapped[str] = mapped_column(String(40))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[str | None] = mapped_column(String(254))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 _RUN_FIELDS = (
@@ -196,6 +224,65 @@ class SqlRunRepository:
                 .values(status=RunStatus.FAILED.value, error="sunucu yeniden başladı")
             )
             return res.rowcount or 0
+
+    # --- kullanıcılar -----------------------------------------------------------------
+    def get_user_by_email(self, email: str) -> UserRow | None:
+        with self._session() as s:
+            return s.scalar(select(UserRow).where(UserRow.email == email.strip().lower()))
+
+    def get_user(self, user_id: str) -> UserRow | None:
+        with self._session() as s:
+            return s.get(UserRow, user_id)
+
+    def upsert_user(self, email: str, password_hash: str) -> UserRow:
+        email = email.strip().lower()
+        with self._session.begin() as s:
+            row = s.scalar(select(UserRow).where(UserRow.email == email))
+            if row is None:
+                row = UserRow(
+                    id=new_id("usr"), email=email, password_hash=password_hash, created_at=_now()
+                )
+                s.add(row)
+            else:
+                row.password_hash = password_hash
+            return row
+
+    def count_users(self) -> int:
+        with self._session() as s:
+            return s.scalar(select(func.count()).select_from(UserRow)) or 0
+
+    # --- hedefler ----------------------------------------------------------------------
+    def list_targets(self) -> list[TargetRow]:
+        with self._session() as s:
+            return list(s.scalars(select(TargetRow).order_by(TargetRow.created_at.desc())))
+
+    def get_target(self, target_id: str) -> TargetRow | None:
+        with self._session() as s:
+            return s.get(TargetRow, target_id)
+
+    def add_target(
+        self, name: str, url: str, adapter: str, notes: str, created_by: str | None
+    ) -> TargetRow:
+        row = TargetRow(
+            id=new_id("tg"),
+            name=name,
+            url=url,
+            adapter=adapter,
+            notes=notes,
+            created_by=created_by,
+            created_at=_now(),
+        )
+        with self._session.begin() as s:
+            s.add(row)
+        return row
+
+    def delete_target(self, target_id: str) -> bool:
+        with self._session.begin() as s:
+            row = s.get(TargetRow, target_id)
+            if row is None:
+                return False
+            s.delete(row)
+            return True
 
     def dispose(self) -> None:
         self.engine.dispose()

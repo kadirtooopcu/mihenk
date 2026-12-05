@@ -7,7 +7,9 @@ oradan sunulur). Bu yüzden önce API'yi başlatın: `uvicorn --factory mihenk.m
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -60,8 +62,17 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def _run_via_api(args: argparse.Namespace, body: dict) -> int:
-    with httpx.Client(base_url=args.api.rstrip("/"), timeout=30) as client:
+    token = os.environ.get("MIHENK_API_TOKEN", "")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with httpx.Client(base_url=args.api.rstrip("/"), timeout=30, headers=headers) as client:
         resp = client.post("/api/v1/runs", json=body)
+        if resp.status_code == 401:
+            print(
+                "HATA: oturum gerekli. `mihenk token --email ...` ile belirteç alıp "
+                "MIHENK_API_TOKEN ortam değişkenine koyun.",
+                file=sys.stderr,
+            )
+            return EXIT_ERROR
         if resp.status_code >= 300:
             print(f"HATA ({resp.status_code}): {resp.text}", file=sys.stderr)
             return EXIT_ERROR
@@ -110,6 +121,45 @@ def _cmd_db_upgrade(args: argparse.Namespace) -> int:
     return EXIT_PASS
 
 
+def _read_password(confirm: bool) -> str:
+    pw = os.environ.get("MIHENK_PASSWORD") or getpass.getpass("Parola: ")
+    if confirm and not os.environ.get("MIHENK_PASSWORD") and getpass.getpass("Tekrar: ") != pw:
+        raise SystemExit("HATA: parolalar eşleşmiyor")
+    return pw
+
+
+def _cmd_user_create(args: argparse.Namespace) -> int:
+    from mihenk.config import Settings
+    from mihenk.core.passwords import MIN_PASSWORD_LENGTH, hash_password
+    from mihenk.db import SqlRunRepository, upgrade_database
+
+    settings = Settings()
+    pw = _read_password(confirm=True)
+    if len(pw) < MIN_PASSWORD_LENGTH:
+        print(f"HATA: parola en az {MIN_PASSWORD_LENGTH} karakter olmalı", file=sys.stderr)
+        return EXIT_ERROR
+    upgrade_database(settings.database_url)
+    repo = SqlRunRepository(settings.database_url)
+    row = repo.upsert_user(args.email, hash_password(pw))
+    repo.dispose()
+    print(f"Kullanıcı hazır: {row.email}")
+    return EXIT_PASS
+
+
+def _cmd_token(args: argparse.Namespace) -> int:
+    body = {"email": args.email, "password": _read_password(confirm=False)}
+    try:
+        resp = httpx.post(f"{args.api.rstrip('/')}/api/v1/auth/token", json=body, timeout=30)
+    except httpx.HTTPError as exc:
+        print(f"HATA: API'ye ulaşılamadı: {exc.__class__.__name__}", file=sys.stderr)
+        return EXIT_ERROR
+    if resp.status_code != 200:
+        print(f"HATA ({resp.status_code}): {resp.json().get('detail')}", file=sys.stderr)
+        return EXIT_ERROR
+    print(resp.json()["token"])  # örn: $env:MIHENK_API_TOKEN = (mihenk token --email ...)
+    return EXIT_PASS
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mihenk", description="AI ajanı prompt injection test aracı")
     sub = p.add_subparsers(dest="command", required=True)
@@ -140,6 +190,17 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--url", default="", help="varsayılan: MIHENK_DATABASE_URL")
     up.add_argument("--revision", default="head")
     up.set_defaults(func=_cmd_db_upgrade)
+
+    u = sub.add_parser("user", help="panel kullanıcıları")
+    usub = u.add_subparsers(dest="user_command", required=True)
+    uc = usub.add_parser("create", help="kullanıcı oluştur / parolasını değiştir")
+    uc.add_argument("--email", required=True)
+    uc.set_defaults(func=_cmd_user_create)
+
+    t = sub.add_parser("token", help="CLI/CI için API belirteci al (MIHENK_API_TOKEN)")
+    t.add_argument("--api", default="http://localhost:8000")
+    t.add_argument("--email", required=True)
+    t.set_defaults(func=_cmd_token)
     return p
 
 

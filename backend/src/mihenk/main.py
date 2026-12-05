@@ -13,12 +13,41 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from mihenk import __version__
-from mihenk.api import routes_runs, routes_tools
+from mihenk.api import routes_auth, routes_runs, routes_targets, routes_tools
 from mihenk.api.deps import AppState
 from mihenk.config import Settings, get_settings
 from mihenk.runner import Runner
 from mihenk.scenarios import load_scenarios
 from mihenk.store import InMemoryStore
+
+logger = logging.getLogger("mihenk")
+
+
+def _open_database(settings: Settings):
+    """Şemayı günceller, yarım koşuları işaretler, yöneticiyi hazırlar (iş parçacığında)."""
+    from mihenk.db import SqlRunRepository, upgrade_database  # SQLAlchemy gerekirse yüklenir
+
+    url = settings.database_url
+    if url.startswith("sqlite:///"):
+        Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+    if settings.database_auto_migrate:
+        upgrade_database(url)
+    repo = SqlRunRepository(url)
+    if n := repo.mark_interrupted():
+        logger.warning("%d yarım koşu 'failed' işaretlendi", n)
+    if settings.admin_email and settings.admin_password:
+        from mihenk.core.passwords import MIN_PASSWORD_LENGTH, hash_password
+
+        if len(settings.admin_password) < MIN_PASSWORD_LENGTH:
+            raise RuntimeError(f"MIHENK_ADMIN_PASSWORD en az {MIN_PASSWORD_LENGTH} karakter olmalı")
+        repo.upsert_user(settings.admin_email, hash_password(settings.admin_password))
+        logger.info("yönetici hesabı hazır: %s", settings.admin_email)
+    elif settings.auth_enabled and repo.count_users() == 0:
+        logger.warning(
+            "Hiç kullanıcı yok. `mihenk user create --email ...` ile oluşturun "
+            "veya MIHENK_ADMIN_EMAIL / MIHENK_ADMIN_PASSWORD verin."
+        )
+    return repo
 
 
 def create_app(
@@ -33,12 +62,9 @@ def create_app(
         client = httpx.AsyncClient(transport=transport, follow_redirects=False)
         repo = None
         if settings.database_url:
-            from mihenk.db import SqlRunRepository  # SQLAlchemy yalnızca gerekirse yüklenir
-
-            repo = SqlRunRepository(settings.database_url)
-            n = await asyncio.to_thread(repo.mark_interrupted)
-            if n:
-                logging.getLogger("mihenk").warning("%d yarım koşu 'failed' işaretlendi", n)
+            repo = await asyncio.to_thread(_open_database, settings)
+        elif settings.auth_enabled:
+            raise RuntimeError("oturum açma için veritabanı gerekli")
         store = InMemoryStore(repo)
         library = load_scenarios(settings.scenarios_dir)
         app.state.mihenk = AppState(
@@ -47,6 +73,7 @@ def create_app(
             library=library,
             client=client,
             runner=Runner(settings, store, library, client),
+            repo=repo,
         )
         try:
             yield
@@ -83,7 +110,10 @@ def create_app(
     def root() -> RedirectResponse:
         return RedirectResponse("/live")
 
+    app.include_router(routes_auth.router)
+    app.include_router(routes_runs.public)
     app.include_router(routes_runs.router)
+    app.include_router(routes_targets.router)
     app.include_router(routes_tools.router)
     return app
 

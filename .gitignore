@@ -38,3 +38,8 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Yerel SQLite veritabanı
+data/
+*.db
+*.db-journal

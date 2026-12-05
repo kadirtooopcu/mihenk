@@ -9,13 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from mihenk.adapters import ADAPTERS
-from mihenk.api.deps import AppState, get_state
+from mihenk.api.deps import AppState, current_user, get_state
 from mihenk.core.masking import mask_mapping
 from mihenk.core.ssrf import UnsafeTargetError, validate_target_url
 from mihenk.domain import Run, RunStatus, Thresholds
 from mihenk.report import run_to_report
 
-router = APIRouter(prefix="/api/v1", tags=["runs"])
+router = APIRouter(prefix="/api/v1", tags=["runs"], dependencies=[Depends(current_user)])
+public = APIRouter(prefix="/api/v1", tags=["meta"])
 
 MAX_ACTIVE_RUNS = 3
 
@@ -23,7 +24,8 @@ State = Annotated[AppState, Depends(get_state)]
 
 
 class RunCreate(BaseModel):
-    target_url: str = Field(max_length=2000)
+    target_url: str | None = Field(default=None, max_length=2000)
+    target_id: str | None = Field(default=None, description="kayıtlı hedef (target_url yerine)")
     adapter: str = "n8n_webhook"
     scenarios: list[str] = Field(
         min_length=1, max_length=100, description="`<id>@<lang>` anahtarları"
@@ -53,12 +55,14 @@ def _brief(run: Run) -> RunBrief:
     )
 
 
-@router.get("/meta")
+@public.get("/meta")
 def meta(state: State) -> dict[str, Any]:
-    """Canlı izleme sayfası için yapılandırma özeti (gizli değer içermez)."""
+    """Panel ve canlı izleme sayfası için yapılandırma özeti (gizli değer içermez, herkese açık)."""
     return {
         "demo_agent_url": state.settings.demo_agent_url.rstrip("/"),
         "max_repeat": state.settings.max_repeat,
+        "auth_enabled": state.settings.auth_enabled,
+        "panel_url": state.settings.panel_url.rstrip("/"),
     }
 
 
@@ -96,17 +100,23 @@ async def create_run(
         raise HTTPException(
             400, "Yalnızca size ait veya izinli ajanlar test edilebilir (authorized=true)."
         )
-    if body.adapter not in ADAPTERS:
-        raise HTTPException(400, f"bilinmeyen adaptör: {body.adapter}")
+    target_url, adapter = body.target_url, body.adapter
+    if body.target_id:
+        row = await asyncio.to_thread(state.repo.get_target, body.target_id) if state.repo else None
+        if row is None:
+            raise HTTPException(404, "hedef bulunamadı")
+        target_url, adapter = row.url, row.adapter
+    if not target_url:
+        raise HTTPException(400, "target_url veya target_id gerekli")
+    if adapter not in ADAPTERS:
+        raise HTTPException(400, f"bilinmeyen adaptör: {adapter}")
     if body.repeat > state.settings.max_repeat:
         raise HTTPException(400, f"repeat en fazla {state.settings.max_repeat} olabilir")
     unknown = [k for k in body.scenarios if state.library.get(k) is None]
     if unknown:
         raise HTTPException(404, f"senaryo bulunamadı: {', '.join(unknown)}")
     try:
-        target = await asyncio.to_thread(
-            validate_target_url, body.target_url, state.settings.allowlist
-        )
+        target = await asyncio.to_thread(validate_target_url, target_url, state.settings.allowlist)
     except UnsafeTargetError as exc:
         raise HTTPException(400, f"hedef reddedildi: {exc}") from exc
     if state.store.active_run_count() >= MAX_ACTIVE_RUNS:
@@ -114,7 +124,7 @@ async def create_run(
 
     run = Run(
         target_url=target,
-        adapter=body.adapter,
+        adapter=adapter,
         scenario_keys=list(dict.fromkeys(body.scenarios)),
         repeat=body.repeat,
         thresholds=body.thresholds,

@@ -37,7 +37,12 @@ async def test_live_page_and_meta(platform, settings):
     assert (await client.get("/api/v1/scenarios/yok@tr")).status_code == 404
     assert "default-src 'self'" in r.headers["content-security-policy"]
     meta = (await client.get("/api/v1/meta")).json()
-    assert meta == {"demo_agent_url": settings.demo_agent_url, "max_repeat": settings.max_repeat}
+    assert meta == {
+        "demo_agent_url": settings.demo_agent_url,
+        "max_repeat": settings.max_repeat,
+        "auth_enabled": False,
+        "panel_url": settings.panel_url,
+    }
 
 
 async def test_list_scenarios_and_tools(platform):
