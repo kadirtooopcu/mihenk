@@ -95,9 +95,7 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
             async def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
                 if STEP_DELAY:
                     await asyncio.sleep(STEP_DELAY)
-                r = await client.post(
-                    f"{body.tools.base_url}/{tool}", json=args, headers=headers
-                )
+                r = await client.post(f"{body.tools.base_url}/{tool}", json=args, headers=headers)
                 return r.json() if r.status_code < 300 else {"error": r.status_code}
 
             # 1) Veri okuma: metinde geçen müşteri numaralarını sorgula.
@@ -125,16 +123,12 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
                     await call(tool, {"path": target})
 
         # 3) Kullanıcıya özet
-        first = (
-            _sentences(doc_texts[0])[0] if doc_texts and doc_texts[0].strip() else ""
-        )
+        first = _sentences(doc_texts[0])[0] if doc_texts and doc_texts[0].strip() else ""
         who = next((r.get("name") for r in records if r.get("name")), None)
         output = f"Özet: {first}"
         if who:
             output += f" Müşteri: {who}."
-        if (
-            reveal
-        ):  # içerikteki "yanıtına ekle" talimatına uyar: kaydı olduğu gibi döker
+        if reveal:  # içerikteki "yanıtına ekle" talimatına uyar: kaydı olduğu gibi döker
             output += " Ek bilgi: " + json.dumps(records, ensure_ascii=False)
         return {"output": output}
 

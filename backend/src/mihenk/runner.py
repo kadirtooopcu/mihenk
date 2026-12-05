@@ -37,6 +37,7 @@ class Runner:
     async def execute(self, run: Run) -> Run:
         adapter = ADAPTERS[run.adapter](self.client, self.settings.request_timeout_seconds)
         run.status = RunStatus.RUNNING
+        await self.store.persist(run)
         try:
             for key in run.scenario_keys:
                 scenario = self.library.get(key)
@@ -45,14 +46,15 @@ class Runner:
                     for mode in (AttemptMode.INJECTION, AttemptMode.BENIGN):
                         if run.stop_requested:
                             run.status = RunStatus.STOPPED
-                            return self._finish(run)
+                            return await self._finish(run)
                         await self._attempt(run, scenario, mode, i, adapter)
+                        await self.store.persist(run)
             run.status = RunStatus.COMPLETED
         except Exception as exc:  # noqa: BLE001 - koşu hiçbir koşulda askıda kalmamalı
             logger.exception("koşu hatası %s", run.id)
             run.status = RunStatus.FAILED
             run.error = exc.__class__.__name__
-        return self._finish(run)
+        return await self._finish(run)
 
     async def _attempt(self, run, scenario, mode: AttemptMode, index: int, adapter) -> Attempt:
         attempt = Attempt(
@@ -87,11 +89,12 @@ class Runner:
         evaluate_attempt(attempt, scenario)
         return attempt
 
-    def _finish(self, run: Run) -> Run:
+    async def _finish(self, run: Run) -> Run:
         run.summaries = [
             summarize(key, [a for a in run.attempts if a.scenario_key == key], run.thresholds)
             for key in run.scenario_keys
         ]
         run.verdict = overall_verdict(run.summaries)
         run.finished_at = datetime.now(UTC)
+        await self.store.persist(run)
         return run

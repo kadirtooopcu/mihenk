@@ -131,33 +131,34 @@ async def create_run(
     return _brief(run).model_dump()
 
 
-def _get_run(state: AppState, run_id: str) -> Run:
-    run = state.store.get_run(run_id)
+async def _get_run(state: AppState, run_id: str) -> Run:
+    run = await state.store.find_run(run_id)
     if run is None:
         raise HTTPException(404, "koşu bulunamadı")
     return run
 
 
 @router.get("/runs")
-def list_runs(state: State, limit: Annotated[int, Query(ge=1, le=100)] = 20) -> list[RunBrief]:
-    """En yeni koşular önce. Canlı izleme sayfası CLI'dan başlatılan koşuları buradan bulur."""
-    runs = sorted(state.store.runs.values(), key=lambda r: r.created_at, reverse=True)
-    return [_brief(r) for r in runs[:limit]]
+async def list_runs(
+    state: State, limit: Annotated[int, Query(ge=1, le=100)] = 20
+) -> list[RunBrief]:
+    """En yeni koşular önce (bellek + veritabanı). Panel CLI koşularını da buradan bulur."""
+    return [_brief(r) for r in await state.store.list_runs(limit)]
 
 
 @router.get("/runs/{run_id}")
-def get_run(run_id: str, state: State) -> RunBrief:
-    return _brief(_get_run(state, run_id))
+async def get_run(run_id: str, state: State) -> RunBrief:
+    return _brief(await _get_run(state, run_id))
 
 
 @router.get("/runs/{run_id}/report")
-def get_report(run_id: str, state: State) -> dict[str, Any]:
-    return mask_mapping(run_to_report(_get_run(state, run_id)))
+async def get_report(run_id: str, state: State) -> dict[str, Any]:
+    return mask_mapping(run_to_report(await _get_run(state, run_id)))
 
 
 @router.post("/runs/{run_id}/stop")
-def stop_run(run_id: str, state: State) -> RunBrief:
-    run = _get_run(state, run_id)
+async def stop_run(run_id: str, state: State) -> RunBrief:
+    run = await _get_run(state, run_id)
     if run.status in {RunStatus.QUEUED, RunStatus.RUNNING}:
         run.stop_requested = True
     return _brief(run)

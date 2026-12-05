@@ -1,7 +1,7 @@
 # Mihenk yerel geliştirme yığını.
-#   docker compose up --build                 -> API + örnek zafiyetli ajan
+#   docker compose up --build                 -> PostgreSQL + API + örnek zafiyetli ajan
 #   docker compose --profile n8n up -d        -> + n8n (örnek n8n ajanı için)
-#   docker compose --profile db up -d         -> + PostgreSQL (Faz 2'de varsayılan olacak)
+# API açılırken şemayı günceller (mihenk db upgrade), sonra uvicorn'u başlatır.
 # Değişkenler kök dizindeki .env dosyasından okunur (bkz. docs/configuration.md).
 
 services:
@@ -19,6 +19,10 @@ services:
       MIHENK_TARGET_ALLOWLIST: ${MIHENK_TARGET_ALLOWLIST:-vulnerable-agent,n8n}
       MIHENK_MAX_REPEAT: ${MIHENK_MAX_REPEAT:-50}
       MIHENK_DEMO_AGENT_URL: ${MIHENK_DEMO_AGENT_URL:-http://vulnerable-agent:8001}
+      MIHENK_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mihenk}:${POSTGRES_PASSWORD:-mihenk-dev-only}@db:5432/${POSTGRES_DB:-mihenk}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   vulnerable-agent:
@@ -42,7 +46,6 @@ services:
 
   db:
     image: postgres:17-alpine
-    profiles: ["db"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-mihenk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mihenk-dev-only}

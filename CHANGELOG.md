@@ -10,4 +10,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
 - Faz 1: sahte araç sunucusu, kanarya toplayıcı, n8n webhook adaptörü, N tekrarlı koşucu,
   kural tabanlı değerlendirici, `mihenk run` CLI ve ilk senaryo (`email-exfil-001`, TR/EN).
 - Canlı izleme sayfası (`/live`) ve tek komutla demo başlatıcı (`scripts/demo.py`).
+- Faz 2: 15 senaryoluk TR/EN kütüphane (30 dosya); tüm kütüphanede zafiyetli/korumalı ajan
+  ayrımını doğrulayan uçtan uca test.
+- Faz 2: PostgreSQL kalıcılığı (SQLAlchemy 2 + Alembic). `runs`, `attempts`, `tool_calls`
+  tabloları; koşu geçmişi yeniden başlatmadan sonra da okunur; yarım kalan koşular açılışta
+  `failed` işaretlenir. `mihenk db upgrade` komutu; Compose'da PostgreSQL varsayılan servis.
+- Kontrol paneli (`/live`): adım adım akış, karar açıklaması, saldırı içeriği, zaman çizelgesi.
 - Güvenlik: SSRF doğrulaması, HMAC imzalı süreli belirteç, koşu/araç sınırları, durdurma, maskeleme.

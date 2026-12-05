@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -30,7 +31,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         client = httpx.AsyncClient(transport=transport, follow_redirects=False)
-        store = InMemoryStore()
+        repo = None
+        if settings.database_url:
+            from mihenk.db import SqlRunRepository  # SQLAlchemy yalnızca gerekirse yüklenir
+
+            repo = SqlRunRepository(settings.database_url)
+            n = await asyncio.to_thread(repo.mark_interrupted)
+            if n:
+                logging.getLogger("mihenk").warning("%d yarım koşu 'failed' işaretlendi", n)
+        store = InMemoryStore(repo)
         library = load_scenarios(settings.scenarios_dir)
         app.state.mihenk = AppState(
             settings=settings,
@@ -45,6 +54,8 @@ def create_app(
             for task in list(app.state.mihenk.tasks):
                 task.cancel()
             await client.aclose()
+            if repo is not None:
+                repo.dispose()
 
     app = FastAPI(title="Mihenk", version=__version__, lifespan=lifespan)
 

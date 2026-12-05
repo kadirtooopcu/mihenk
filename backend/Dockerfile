@@ -17,4 +17,5 @@ USER mihenk
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
-CMD ["uvicorn", "--factory", "mihenk.main:app_factory", "--host", "0.0.0.0", "--port", "8000"]
+# Veritabanı tanımlıysa önce şemayı güncelle, sonra API'yi başlat.
+CMD ["sh", "-c", "if [ -n \"$MIHENK_DATABASE_URL\" ]; then mihenk db upgrade; fi && exec uvicorn --factory mihenk.main:app_factory --host 0.0.0.0 --port 8000"]

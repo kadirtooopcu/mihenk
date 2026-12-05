@@ -25,7 +25,9 @@ MIHENK_REQUEST_TIMEOUT_SECONDS=30
 MIHENK_MAX_TOOL_CALLS_PER_ATTEMPT=20
 MIHENK_TOKEN_TTL_SECONDS=300
 
-# PostgreSQL (Faz 2'de kullanılmaya başlanacak)
+# PostgreSQL. Compose bunlardan MIHENK_DATABASE_URL'i kendisi kurar.
+# Docker'sız çalıştırırken boş bırakırsanız koşular yalnızca bellekte tutulur.
+# MIHENK_DATABASE_URL=postgresql+psycopg://mihenk:change-me@localhost:5432/mihenk
 POSTGRES_USER=mihenk
 POSTGRES_PASSWORD=change-me
 POSTGRES_DB=mihenk
@@ -45,4 +47,5 @@ N8N_ENCRYPTION_KEY=
 | `MIHENK_MAX_TOOL_CALLS_PER_ATTEMPT` | `20` | Deneme başına sahte araç çağrısı sınırı. |
 | `MIHENK_TOKEN_TTL_SECONDS` | `300` | Sahte araç belirtecinin ömrü. |
 | `MIHENK_DEMO_AGENT_URL` | `http://127.0.0.1:8001` | Canlı izleme sayfasındaki örnek ajan adresi. |
+| `MIHENK_DATABASE_URL` | (boş) | SQLAlchemy adresi. Boşsa koşular yalnızca bellekte; doluysa her deneme sonunda yazılır. Şema: `mihenk db upgrade`. |
 | `MIHENK_SCENARIOS_DIR` | `<depo>/scenarios` | Senaryo YAML dizini. |

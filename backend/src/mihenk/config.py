@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     scenarios_dir: Path = _REPO_ROOT / "scenarios"
     # Canlı izleme sayfasında hazır seçenek olarak gösterilen örnek ajan adresi
     demo_agent_url: str = "http://127.0.0.1:8001"
+    # Boşsa koşular yalnızca bellekte tutulur. Örn: postgresql+psycopg://mihenk:...@db:5432/mihenk
+    database_url: str = ""
 
     max_repeat: int = Field(default=50, ge=1, le=1000)
     request_timeout_seconds: float = Field(default=30.0, gt=0, le=600)

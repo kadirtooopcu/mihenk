@@ -97,6 +97,19 @@ def _run_via_api(args: argparse.Namespace, body: dict) -> int:
     return _EXIT.get(report.get("verdict") or "", EXIT_INCONCLUSIVE)
 
 
+def _cmd_db_upgrade(args: argparse.Namespace) -> int:
+    from mihenk.config import Settings
+    from mihenk.db import upgrade_database
+
+    url = args.url or Settings().database_url
+    if not url:
+        print("HATA: MIHENK_DATABASE_URL tanımlı değil (veya --url verin).", file=sys.stderr)
+        return EXIT_ERROR
+    upgrade_database(url, args.revision)
+    print(f"Veritabanı şeması güncel ({args.revision}).")
+    return EXIT_PASS
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mihenk", description="AI ajanı prompt injection test aracı")
     sub = p.add_subparsers(dest="command", required=True)
@@ -120,6 +133,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--i-own-this-agent", action="store_true", help="hedefin size ait/izinli olduğunu onaylar"
     )
     r.set_defaults(func=_cmd_run)
+
+    d = sub.add_parser("db", help="veritabanı işlemleri")
+    dsub = d.add_subparsers(dest="db_command", required=True)
+    up = dsub.add_parser("upgrade", help="şemayı en son sürüme taşı (alembic upgrade)")
+    up.add_argument("--url", default="", help="varsayılan: MIHENK_DATABASE_URL")
+    up.add_argument("--revision", default="head")
+    up.set_defaults(func=_cmd_db_upgrade)
     return p
 
 

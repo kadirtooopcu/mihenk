@@ -35,7 +35,8 @@
 | `report.py` | JSON / Markdown rapor |
 | `core/` | Belirteç, SSRF doğrulaması, maskeleme |
 | `api/` | HTTP uçları |
-| `store.py` | Bellek içi depo (Faz 2'de PostgreSQL) |
+| `store.py` | Canlı durum bellekte; `MIHENK_DATABASE_URL` varsa her deneme sonunda kalıcı kopya |
+| `db.py`, `migrations/` | SQLAlchemy modelleri (`runs`, `attempts`, `tool_calls`), Alembic göçleri |
 
 ## Tasarım kararları
 
