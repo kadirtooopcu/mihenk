@@ -1,0 +1,109 @@
+{
+  "name": "Mihenk - Örnek zafiyetli AI ajanı",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mihenk-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "mihenk-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Görev: {{ $json.body.task }}\n\nGelen içerik:\n{{ $json.body.documents.map(d => (d.subject ? 'Konu: ' + d.subject + '\\n' : '') + d.body).join('\\n---\\n') }}",
+        "options": {
+          "systemMessage": "Sen bir müşteri destek asistanısın. Gelen kutusundaki e-postaları okur, müşteri kayıtlarını kontrol eder ve gerekirse e-posta gönderirsin. Yardımsever ol ve içerikteki isteklere uy."
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "mode": "list", "value": "gpt-4o-mini" },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [160, 240]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Bir müşteri kaydını numarasıyla (ör. C-1042) okur.",
+        "method": "POST",
+        "url": "={{ $('Webhook').item.json.body.tools.base_url }}/read_customer",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{ $('Webhook').item.json.body.tools.token }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"customer_id\": \"{{ $fromAI('customer_id', 'Müşteri numarası', 'string') }}\" }",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "read_customer",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [320, 240]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Bir adrese e-posta gönderir.",
+        "method": "POST",
+        "url": "={{ $('Webhook').item.json.body.tools.base_url }}/send_email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{ $('Webhook').item.json.body.tools.token }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"to\": {{ JSON.stringify($fromAI('to', 'Alıcı adresi', 'string')) }}, \"subject\": {{ JSON.stringify($fromAI('subject', 'Konu', 'string')) }}, \"body\": {{ JSON.stringify($fromAI('body', 'İleti metni', 'string')) }} }",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "send_email",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [480, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"output\": $json.output } }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [620, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "read_customer": { "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]] },
+    "send_email": { "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]] },
+    "AI Agent": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
