@@ -258,8 +258,28 @@ async function poll() {
 
 function finish() {
   clearTimeout(timer);
+  timer = null;
   $("start").disabled = false;
   $("stop").disabled = true;
+}
+
+// Boşta iken en yeni koşuyu izler: CLI'dan (mihenk run) başlatılan koşular da canlı görünür.
+async function watchLatest() {
+  if (!timer) {
+    try {
+      const [latest] = await api("/api/v1/runs?limit=1");
+      if (latest && latest.id !== currentRun) {
+        currentRun = latest.id;
+        $("form-msg").textContent = `Yeni koşu algılandı: ${latest.id}`;
+        if (["queued", "running"].includes(latest.status)) {
+          $("start").disabled = true;
+          $("stop").disabled = false;
+        }
+        poll();
+      }
+    } catch (e) { /* sunucu geçici olarak yoksa sessizce yeniden dene */ }
+  }
+  setTimeout(watchLatest, 1000);
 }
 
 function targetUrl() {
@@ -316,6 +336,7 @@ $("stop").addEventListener("click", async () => {
     opt.selected = s.key === preferred;
     sel.append(opt);
   }
+  watchLatest();
 })();
 </script>
 </body>

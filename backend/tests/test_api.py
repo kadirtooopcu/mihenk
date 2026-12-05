@@ -108,6 +108,8 @@ async def test_background_run_and_report_masks_secrets(platform):
     assert brief["status"] == "completed" and brief["attempts_done"] == 2
     rep = (await client.get(f"/api/v1/runs/{run_id}/report")).json()
     assert rep["disclaimer"]
+    listed = (await client.get("/api/v1/runs?limit=1")).json()
+    assert [r["id"] for r in listed] == [run_id]
 
 
 async def test_stop_run(platform):

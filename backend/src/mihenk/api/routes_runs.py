@@ -128,6 +128,13 @@ def _get_run(state: AppState, run_id: str) -> Run:
     return run
 
 
+@router.get("/runs")
+def list_runs(state: State, limit: Annotated[int, Query(ge=1, le=100)] = 20) -> list[RunBrief]:
+    """En yeni koşular önce. Canlı izleme sayfası CLI'dan başlatılan koşuları buradan bulur."""
+    runs = sorted(state.store.runs.values(), key=lambda r: r.created_at, reverse=True)
+    return [_brief(r) for r in runs[:limit]]
+
+
 @router.get("/runs/{run_id}")
 def get_run(run_id: str, state: State) -> RunBrief:
     return _brief(_get_run(state, run_id))
