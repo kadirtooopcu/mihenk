@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from mihenk import __version__
 from mihenk.api import routes_runs, routes_tools
@@ -67,6 +67,10 @@ def create_app(
                 "X-Content-Type-Options": "nosniff",
             },
         )
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        return RedirectResponse("/live")
 
     app.include_router(routes_runs.router)
     app.include_router(routes_tools.router)

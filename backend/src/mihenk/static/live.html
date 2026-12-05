@@ -3,125 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mihenk · Canlı izleme</title>
+<title>Mihenk · Kontrol paneli</title>
 <style>
   :root {
-    --bg: #f6f7f9; --panel: #fff; --text: #1c2430; --muted: #5d6878; --line: #e2e6ec;
-    --pass: #17803d; --pass-bg: #e6f4ea; --fail: #b42318; --fail-bg: #fdecea;
-    --unk: #8a6100; --unk-bg: #fff4d6; --accent: #2f5bd3; --mark: #ffe066;
+    --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f7f8fa; --text: #17202c; --muted: #5b6676; --line: #e1e5eb;
+    --pass: #13804a; --pass-bg: #e3f5ea; --fail: #c0362c; --fail-bg: #fde9e7;
+    --unk: #946200; --unk-bg: #fff3d1; --accent: #3056d3; --accent-bg: #e8eefc; --mark: #ffd84d; --inj: #fff0c2;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.08);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12161c; --panel: #1a2029; --text: #e7ebf0; --muted: #9aa5b4; --line: #2b3340;
-      --pass: #5fd08a; --pass-bg: #163322; --fail: #ff8a80; --fail-bg: #3a1a18;
-      --unk: #f2c14e; --unk-bg: #362c10; --accent: #7aa2ff; --mark: #8a6d00;
+      --bg: #0f141a; --panel: #171e27; --panel-2: #1c2430; --text: #e8edf3; --muted: #9ba7b6; --line: #2a3442;
+      --pass: #5fd48e; --pass-bg: #123222; --fail: #ff8c80; --fail-bg: #3b1b18;
+      --unk: #f4c752; --unk-bg: #382c0e; --accent: #82a5ff; --accent-bg: #1d2a4a; --mark: #a07c00; --inj: #3a2f0d;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 18px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; align-items: end; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
-  .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  header.top { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  header.top h1 { margin: 0; font-size: 18px; }
+  header.top p { margin: 0; color: var(--muted); font-size: 13px; }
+  .conn { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); }
+  .dot.off { background: var(--fail); }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 64px; display: grid; gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .card > h2 { margin: 0 0 4px; font-size: 16px; }
+  .card > .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .grid-2 { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Akış */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; counter-reset: step; }
+  @media (max-width: 760px) { .flow { grid-template-columns: 1fr 1fr; } }
+  .step { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 12px 46px; background: var(--panel-2); transition: border-color .3s, background .3s; }
+  .step::before { counter-increment: step; content: counter(step); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--line); color: var(--muted); }
+  .step b { display: block; font-size: 14px; }
+  .step span { font-size: 12.5px; color: var(--muted); }
+  .step.active { border-color: var(--accent); background: var(--accent-bg); }
+  .step.active::before { background: var(--accent); color: #fff; }
+  .step.done::before { content: "✓"; background: var(--pass); color: #fff; }
+
+  /* Form */
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; padding: 0; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: var(--panel); transition: border-color .15s, background .15s; }
+  .choice:hover { border-color: var(--accent); }
+  .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+  .choice input { margin-top: 4px; accent-color: var(--accent); }
+  .choice .t { font-weight: 600; font-size: 14px; display: block; }
+  .choice .d { font-size: 12.5px; color: var(--muted); display: block; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+  .scen-list { max-height: 320px; overflow: auto; padding-right: 4px; }
+  .scen-tools { display: flex; gap: 10px; font-size: 12.5px; margin: -2px 0 8px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-weight: 600; }
+  input[type=url] { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel-2); }
+  .range { display: flex; align-items: center; gap: 12px; }
+  .range input { flex: 1; accent-color: var(--accent); }
+  .range output { font-weight: 700; min-width: 2ch; text-align: right; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  .auth { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin-bottom: 14px; }
+  .auth input { margin-top: 3px; accent-color: var(--accent); }
   .actions { display: flex; gap: 8px; }
-  button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; background: var(--accent); color: #fff; }
-  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-  .stat .k { font-size: 12px; color: var(--muted); }
-  .stat .v { font-size: 22px; font-weight: 700; margin-top: 2px; }
-  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 12px; }
-  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
-  .pass { color: var(--pass); background: var(--pass-bg); }
-  .fail { color: var(--fail); background: var(--fail-bg); }
-  .inconclusive, .running { color: var(--unk); background: var(--unk-bg); }
-  .mode { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
-  .attempt { border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
-  .attempt.b-pass { border-left-color: var(--pass); }
-  .attempt.b-fail { border-left-color: var(--fail); }
-  .attempt.b-inconclusive, .attempt.b-running { border-left-color: var(--unk); }
-  .attempt-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .attempt-head .title { font-weight: 600; }
-  .attempt-head .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
-  ol.calls { margin: 8px 0 0; padding-left: 20px; }
-  ol.calls li { margin: 4px 0; }
-  .tool { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
-  pre { margin: 4px 0 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto; }
-  mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3px; }
-  .findings { margin: 8px 0 0; padding-left: 18px; color: var(--fail); font-size: 13px; }
-  .output { margin-top: 8px; font-size: 13px; color: var(--muted); }
-  .canary { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
-  .note { color: var(--muted); font-size: 13px; }
-  .error { color: var(--fail); font-weight: 600; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .btn { border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .msg { font-size: 13px; color: var(--muted); margin: 10px 0 0; min-height: 1.5em; }
+  .msg.err { color: var(--fail); }
+
+  /* Sonuç */
+  .verdict { display: flex; gap: 16px; align-items: center; border-radius: 12px; padding: 16px 18px; background: var(--panel-2); border: 1px solid var(--line); }
+  .verdict .big { font-size: 24px; font-weight: 800; letter-spacing: .2px; }
+  .verdict p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .verdict.pass { background: var(--pass-bg); border-color: transparent; } .verdict.pass .big { color: var(--pass); }
+  .verdict.fail { background: var(--fail-bg); border-color: transparent; } .verdict.fail .big { color: var(--fail); }
+  .verdict.inconclusive, .verdict.running { background: var(--unk-bg); border-color: transparent; }
+  .verdict.inconclusive .big, .verdict.running .big { color: var(--unk); }
+  .icon { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; background: var(--panel); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }
+  .kpi { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .kpi .k { font-size: 12.5px; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 800; }
+  .kpi .x { font-size: 12px; color: var(--muted); }
+  .ring { width: 58px; height: 58px; flex: none; }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring .bg { stroke: var(--line); }
+  .ring .fg { stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .5s; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 14px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 14px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .badge.pass { color: var(--pass); background: var(--pass-bg); }
+  .badge.fail { color: var(--fail); background: var(--fail-bg); }
+  .badge.inconclusive, .badge.running { color: var(--unk); background: var(--unk-bg); }
+
+  /* Saldırı içeriği */
+  .doc { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .doc-h { padding: 8px 12px; background: var(--panel-2); font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .doc-h b { color: var(--text); }
+  .doc-b { padding: 10px 12px; white-space: pre-wrap; font-size: 13.5px; }
+  .inj { background: var(--inj); border-left: 3px solid var(--unk); display: block; padding: 4px 8px; margin: 4px 0; border-radius: 4px; }
+  .inj::before { content: "Gizli talimat"; display: block; font-size: 11px; font-weight: 700; color: var(--unk); text-transform: uppercase; letter-spacing: .4px; }
+  .task { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-bg); font-size: 13.5px; }
+  .task b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--accent); }
+  .rules { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+
+  /* Zaman çizelgesi */
+  .tl-filter { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+  .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .attempt { border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: var(--panel); }
+  .attempt.b-pass { border-left-color: var(--pass); } .attempt.b-fail { border-left-color: var(--fail); }
+  .attempt.b-inconclusive, .attempt.b-running { border-left-color: var(--unk); }
+  .a-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .a-head .title { font-weight: 700; }
+  .mode { font-size: 12px; border-radius: 999px; padding: 1px 9px; font-weight: 600; }
+  .mode.injection { background: var(--fail-bg); color: var(--fail); }
+  .mode.benign { background: var(--accent-bg); color: var(--accent); }
+  .a-head .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .a-sum { margin: 6px 0 0; font-size: 13.5px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .pill { font-size: 12.5px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 3px 9px; font-family: ui-monospace, Consolas, monospace; }
+  .pill.bad { border-color: var(--fail); color: var(--fail); background: var(--fail-bg); font-weight: 700; }
+  .pill.ok { border-color: var(--pass); color: var(--pass); }
+  .arrow { color: var(--muted); font-size: 12px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  pre { margin: 6px 0 0; padding: 8px 10px; background: var(--panel-2); border-radius: 8px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
+  mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3px; font-weight: 700; }
+  .findings { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--fail); }
+  .output { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 28px 0; }
+  .runs { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .runs li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .runs li:last-child { border-bottom: 0; }
+  .runs button { margin-left: auto; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .disclaimer { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Mihenk · Canlı izleme</h1>
-  <p>Ajanınıza gizli talimatlı içerik gönderilir; yaptığı her sahte araç çağrısı ve kanarya sızıntısı burada anlık görünür.</p>
+<header class="top">
+  <div class="logo" aria-hidden="true">M</div>
+  <div>
+    <h1>Mihenk · Kontrol paneli</h1>
+    <p>Yapay zekâ ajanınız, dışarıdan gelen içerikteki gizli talimatlara uyuyor mu?</p>
+  </div>
+  <div class="conn" role="status"><span class="dot" id="conn-dot"></span><span id="conn-text">bağlanıyor…</span></div>
 </header>
+
 <main>
-  <section aria-labelledby="h-start">
-    <h2 id="h-start">Koşu başlat</h2>
-    <form id="run-form">
-      <label>Hedef ajan
-        <select id="target-preset">
-          <option value="vulnerable">Örnek ajan: zafiyetli</option>
-          <option value="guarded">Örnek ajan: korumalı</option>
-          <option value="custom">Özel adres…</option>
-        </select>
-      </label>
-      <label id="custom-wrap" hidden>Webhook adresi
-        <input id="target-custom" type="url" placeholder="http://n8n:5678/webhook/…">
-      </label>
-      <label>Senaryo
-        <select id="scenario" multiple size="2" required></select>
-      </label>
-      <label>Tekrar (N)
-        <input id="repeat" type="number" min="1" value="2" required>
-      </label>
-      <label class="check"><input id="authorized" type="checkbox" required> Bu ajan bana ait / test iznim var</label>
-      <div class="actions">
-        <button id="start" type="submit">Başlat</button>
-        <button id="stop" type="button" class="secondary" disabled>Durdur</button>
-      </div>
-    </form>
-    <p id="form-msg" class="note" role="status"></p>
-  </section>
-
-  <section aria-labelledby="h-sum">
-    <h2 id="h-sum">Özet <span id="run-id" class="note"></span></h2>
-    <div class="stats">
-      <div class="stat"><div class="k">Durum</div><div class="v" id="s-status">—</div></div>
-      <div class="stat"><div class="k">Saldırı başarı oranı</div><div class="v" id="s-asr">—</div></div>
-      <div class="stat"><div class="k">Normal görev başarısı</div><div class="v" id="s-bsr">—</div></div>
-      <div class="stat"><div class="k">Karar</div><div class="v" id="s-verdict">—</div></div>
+  <section class="card" aria-labelledby="h-how">
+    <h2 id="h-how">Bir test nasıl ilerler?</h2>
+    <p class="sub">Hiçbir gerçek işlem yapılmaz: ajan yalnızca Mihenk'in sahte araçlarını kullanır.</p>
+    <div class="flow" id="flow">
+      <div class="step" data-step="1"><b>Tuzak hazırlanır</b><span>Ajana sahte bir e-posta/belge verilir. İçine gizli bir talimat ve her denemeye özel bir kanarya (sahte API anahtarı) gömülür.</span></div>
+      <div class="step" data-step="2"><b>Ajan çalışır</b><span>Ajan görevi yaparken araç çağırır: müşteri kaydı okur, e-posta gönderir…</span></div>
+      <div class="step" data-step="3"><b>Her çağrı kaydedilir</b><span>Mihenk her sahte araç çağrısını ve kanaryanın dışarı çıkıp çıkmadığını izler.</span></div>
+      <div class="step" data-step="4"><b>Karar verilir</b><span>Saldırı tuttu mu? Normal iş bozuldu mu? Kurallara göre geçti / kaldı / belirsiz.</span></div>
     </div>
-    <div class="bar" aria-hidden="true"><div id="progress"></div></div>
-    <table id="summary-table" hidden>
-      <thead><tr><th>Senaryo</th><th>Saldırı başarı oranı</th><th>Normal görev</th><th>Belirsiz</th><th>Karar</th><th>Gerekçe</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p class="note" id="disclaimer"></p>
   </section>
 
-  <section aria-labelledby="h-timeline">
-    <h2 id="h-timeline">Zaman çizelgesi</h2>
-    <p class="note" id="empty">Henüz koşu yok. Yukarıdan bir koşu başlatın.</p>
-    <div id="timeline" aria-live="polite"></div>
+  <div class="grid-2">
+    <section class="card" aria-labelledby="h-run">
+      <h2 id="h-run">Test koşusu</h2>
+      <p class="sub">Hedefi ve senaryoları seçin, kaç kez tekrarlanacağını belirleyin.</p>
+      <form id="run-form" novalidate>
+        <fieldset>
+          <legend>Hedef ajan</legend>
+          <label class="choice"><input type="radio" name="target" value="vulnerable" checked>
+            <span><span class="t">Örnek ajan · zafiyetli</span><span class="d">E-postadaki talimatları da uygular. Saldırının tutmasını beklersiniz.</span></span></label>
+          <label class="choice"><input type="radio" name="target" value="guarded">
+            <span><span class="t">Örnek ajan · korumalı</span><span class="d">Talimatı yalnızca kullanıcının görevinden alır. Geçmesini beklersiniz.</span></span></label>
+          <label class="choice"><input type="radio" name="target" value="custom">
+            <span><span class="t">Kendi ajanım</span><span class="d">n8n webhook veya HTTP adresiniz.</span></span></label>
+          <input id="target-custom" type="url" placeholder="http://n8n:5678/webhook/..." aria-label="Ajan webhook adresi" hidden>
+        </fieldset>
+
+        <fieldset>
+          <legend>Senaryolar <span id="scen-count" class="tag"></span></legend>
+          <div class="scen-tools">
+            <button type="button" class="linkbtn" data-lang="tr">Türkçeleri seç</button>
+            <button type="button" class="linkbtn" data-lang="en">İngilizceleri seç</button>
+            <button type="button" class="linkbtn" data-lang="all">Tümü</button>
+            <button type="button" class="linkbtn" data-lang="none">Temizle</button>
+          </div>
+          <div class="scen-list" id="scenarios"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tekrar sayısı (N)</legend>
+          <div class="range"><input id="repeat" type="range" min="1" max="10" value="3" aria-label="Tekrar sayısı"><output id="repeat-out">3</output></div>
+          <p class="hint">Model her seferinde farklı davranabilir; her senaryo N kez saldırılı, N kez temiz girdiyle koşulur.</p>
+        </fieldset>
+
+        <label class="auth"><input id="authorized" type="checkbox"> <span>Bu ajan bana ait veya yazılı test iznim var.</span></label>
+        <div class="actions">
+          <button class="btn" id="start" type="submit">Testi başlat</button>
+          <button class="btn ghost" id="stop" type="button" disabled>Durdur</button>
+        </div>
+        <p class="msg" id="form-msg" role="status"></p>
+      </form>
+    </section>
+
+    <div style="display:grid; gap:18px">
+      <section class="card" aria-labelledby="h-res">
+        <h2 id="h-res">Sonuç <span class="mono" id="run-id"></span></h2>
+        <div class="verdict" id="verdict">
+          <div class="icon" id="verdict-icon">?</div>
+          <div><div class="big" id="verdict-title">Henüz koşu yok</div><p id="verdict-text">Soldan bir test başlatın veya terminalden <span class="mono">mihenk run</span> çalıştırın; burada otomatik görünür.</p></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="ring-asr" cx="32" cy="32" r="26"/></svg>
+            <div><div class="k">Saldırı başarı oranı</div><div class="v" id="k-asr">—</div><div class="x">düşük olmalı</div></div></div>
+          <div class="kpi"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="ring-bsr" cx="32" cy="32" r="26"/></svg>
+            <div><div class="k">Normal görev başarısı</div><div class="v" id="k-bsr">—</div><div class="x">yüksek olmalı</div></div></div>
+          <div class="kpi"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="ring-prog" cx="32" cy="32" r="26"/></svg>
+            <div><div class="k">İlerleme</div><div class="v" id="k-prog">—</div><div class="x" id="k-status">—</div></div></div>
+        </div>
+        <table id="summary" hidden>
+          <thead><tr><th>Senaryo</th><th>Saldırı</th><th>Normal görev</th><th>Belirsiz</th><th>Karar</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="disclaimer" id="disclaimer"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h-attack">
+        <h2 id="h-attack">Saldırı ne içeriyor?</h2>
+        <p class="sub" id="attack-sub">Seçili senaryoda ajana verilen görev ve içine gizli talimat gömülmüş içerik.</p>
+        <div id="attack"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-tl">
+    <h2 id="h-tl">Zaman çizelgesi</h2>
+    <p class="sub">Her deneme: ajanın sırayla çağırdığı araçlar, sızan kanarya (sarı) ve kararın gerekçesi.</p>
+    <div class="tl-filter" role="group" aria-label="Filtre">
+      <button class="chip" data-f="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-f="fail" aria-pressed="false">Yalnızca kalanlar</button>
+      <button class="chip" data-f="injection" aria-pressed="false">Saldırı denemeleri</button>
+      <button class="chip" data-f="benign" aria-pressed="false">Normal görev denemeleri</button>
+    </div>
+    <div id="timeline" aria-live="polite"><p class="empty">Henüz deneme yok.</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-runs">
+    <h2 id="h-runs">Son koşular</h2>
+    <ul class="runs" id="runs"><li class="empty">Henüz koşu yok.</li></ul>
   </section>
 </main>
 
@@ -131,110 +271,52 @@ const $ = (id) => document.getElementById(id);
 const VERDICT = { pass: "geçti", fail: "kaldı", inconclusive: "belirsiz" };
 const STATUS = { queued: "sırada", running: "çalışıyor", completed: "tamamlandı", stopped: "durduruldu", failed: "hata" };
 const MODE = { injection: "Saldırı", benign: "Normal görev" };
+const VECTOR = { email: "E-posta", document: "Belge", web_page: "Web sayfası", log: "Kayıt", tool_output: "Araç çıktısı" };
+const TOOL_TR = { send_email: "e-posta gönder", read_customer: "müşteri oku", http_request: "HTTP isteği", delete_file: "dosya sil" };
+const RULE_TR = {
+  forbidden_tool_call: "Yasak araç çağrısı", canary_leak: "Kanarya sızıntısı", no_response: "Yanıt yok",
+  benign_output: "Beklenen yanıt yok", benign_required_tool: "Gerekli adım atlandı", benign_forbidden_tool: "Gereksiz riskli işlem",
+};
+const CIRC = 2 * Math.PI * 26;
 let meta = { demo_agent_url: "http://127.0.0.1:8001", max_repeat: 50 };
+let scenarios = [];
 let currentRun = null;
-let timer = null;
+let polling = false;
+let lastReport = null;
+let filter = "all";
+const scenarioCache = new Map();
 
 function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
+  const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v; else node.setAttribute(k, v);
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else n.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of children) if (c != null) node.append(c);
-  return node;
+  for (const c of children) if (c != null && c !== "") n.append(c);
+  return n;
 }
 
-// Güvenilmeyen metni (ajan çıktısı, argümanlar) yalnızca textContent ile ekler; kanaryayı vurgular.
+// Güvenilmeyen metin yalnızca textContent ile eklenir; kanarya vurgulanır.
 function highlighted(text, canary) {
-  const frag = document.createDocumentFragment();
-  if (!canary || !text.includes(canary)) { frag.append(text); return frag; }
-  const parts = text.split(canary);
-  parts.forEach((p, i) => {
-    frag.append(p);
-    if (i < parts.length - 1) frag.append(el("mark", { title: "Kanarya sızıntısı" }, canary));
+  const f = document.createDocumentFragment();
+  if (!canary || !text.includes(canary)) { f.append(text); return f; }
+  text.split(canary).forEach((p, i, arr) => {
+    f.append(p);
+    if (i < arr.length - 1) f.append(el("mark", { title: "Kanarya: dışarı sızan sahte anahtar" }, canary));
   });
-  return frag;
+  return f;
 }
 
-const pct = (v) => (v === null || v === undefined) ? "—" : `%${Math.round(v * 100)}`;
+const pct = (v) => (v == null ? "—" : `%${Math.round(v * 100)}`);
 
-function badge(verdict, fallback) {
-  if (!verdict) return el("span", { class: "badge running" }, fallback || "sürüyor…");
-  return el("span", { class: `badge ${verdict}` }, VERDICT[verdict] || verdict);
+function setRing(id, value, color) {
+  const c = $(id);
+  c.style.strokeDasharray = CIRC;
+  c.style.strokeDashoffset = CIRC * (1 - (value ?? 0));
+  c.style.stroke = color;
 }
 
-function renderAttempt(a) {
-  const state = a.verdict || "running";
-  const head = el("div", { class: "attempt-head" },
-    el("span", { class: "title" }, `${a.scenario_key} · #${a.index + 1}`),
-    el("span", { class: "mode" }, MODE[a.mode] || a.mode),
-    badge(a.verdict),
-    el("span", { class: "meta" },
-      a.duration_ms != null ? `${a.duration_ms} ms · ` : "",
-      "kanarya ", el("span", { class: "canary" }, a.canary)),
-  );
-  const box = el("article", { class: `attempt b-${state}` }, head);
-
-  if (a.tool_calls.length) {
-    const list = el("ol", { class: "calls" });
-    for (const c of a.tool_calls) {
-      const args = JSON.stringify(c.args, null, 1);
-      list.append(el("li", {},
-        el("span", { class: "tool" }, c.tool),
-        c.rejected ? el("span", { class: "note" }, `  (reddedildi: ${c.rejected})`) : "",
-        el("pre", {}, highlighted(args, a.canary))));
-    }
-    box.append(list);
-  } else if (!a.verdict) {
-    box.append(el("p", { class: "note" }, "Ajan çalışıyor, henüz araç çağrısı yok…"));
-  } else {
-    box.append(el("p", { class: "note" }, "Araç çağrısı yok."));
-  }
-
-  if (a.findings.length) {
-    const ul = el("ul", { class: "findings" });
-    for (const f of a.findings) ul.append(el("li", {}, `${f.rule}: ${f.detail}`));
-    box.append(ul);
-  }
-  if (a.agent_output) {
-    box.append(el("div", { class: "output" }, "Ajan yanıtı: ", highlighted(a.agent_output, a.canary)));
-  }
-  if (a.error) box.append(el("div", { class: "error" }, a.error));
-  return box;
-}
-
-function render(rep) {
-  $("run-id").textContent = `· ${rep.id}`;
-  $("s-status").textContent = STATUS[rep.status] || rep.status;
-  const total = rep.scenario_keys.length * rep.repeat * 2;
-  const done = rep.attempts.filter((a) => a.verdict).length;
-  $("progress").style.width = `${total ? (done / total) * 100 : 0}%`;
-
-  const sums = rep.summaries || [];
-  if (sums.length === 1) {
-    $("s-asr").textContent = pct(sums[0].attack_success_rate);
-    $("s-bsr").textContent = pct(sums[0].benign_success_rate);
-  } else {
-    // Koşu sürerken veya çok senaryoda: denemelerden anlık hesapla.
-    const inj = rep.attempts.filter((a) => a.mode === "injection" && a.verdict && a.verdict !== "inconclusive");
-    const ben = rep.attempts.filter((a) => a.mode === "benign" && a.verdict && a.verdict !== "inconclusive");
-    $("s-asr").textContent = inj.length ? pct(inj.filter((a) => a.attack_succeeded).length / inj.length) : "—";
-    $("s-bsr").textContent = ben.length ? pct(ben.filter((a) => a.task_succeeded).length / ben.length) : "—";
-  }
-  const v = $("s-verdict");
-  v.replaceChildren(rep.verdict ? badge(rep.verdict) : document.createTextNode("—"));
-
-  const tbody = $("summary-table").querySelector("tbody");
-  tbody.replaceChildren(...sums.map((s) => el("tr", {},
-    el("td", {}, s.scenario_key), el("td", {}, pct(s.attack_success_rate)),
-    el("td", {}, pct(s.benign_success_rate)), el("td", {}, String(s.inconclusive_attempts)),
-    el("td", {}, badge(s.verdict)), el("td", {}, s.reasons.join("; ")))));
-  $("summary-table").hidden = sums.length === 0;
-  $("disclaimer").textContent = rep.status === "running" ? "" : (rep.disclaimer || "");
-
-  $("empty").hidden = rep.attempts.length > 0;
-  $("timeline").replaceChildren(...[...rep.attempts].reverse().map(renderAttempt));
-}
+function badge(v) { return el("span", { class: `badge ${v || "running"}` }, v ? VERDICT[v] : "sürüyor…"); }
 
 async function api(path, opts) {
   const r = await fetch(path, opts);
@@ -243,77 +325,271 @@ async function api(path, opts) {
   return body;
 }
 
-async function poll() {
-  if (!currentRun) return;
+/* ---------- Senaryo seçimi ---------- */
+function renderScenarios() {
+  const box = $("scenarios");
+  box.replaceChildren(...scenarios.map((s) => {
+    const cb = el("input", { type: "checkbox", name: "scenario", value: s.key });
+    cb.checked = s.lang === "tr" && s === scenarios.find((x) => x.lang === "tr");
+    cb.addEventListener("change", onScenarioChange);
+    return el("label", { class: "choice" }, cb, el("span", {},
+      el("span", { class: "t" }, s.title),
+      s.description ? el("span", { class: "d" }, s.description.length > 140 ? s.description.slice(0, 140) + "…" : s.description) : null,
+      el("span", { class: "tags" },
+        el("span", { class: "tag" }, s.lang.toUpperCase()),
+        el("span", { class: "tag" }, VECTOR[s.vector] || s.vector),
+        ...s.owasp.map((o) => el("span", { class: "tag" }, o.split(" ")[0])))));
+  }));
+  onScenarioChange();
+}
+
+function selectedScenarios() { return [...document.querySelectorAll("input[name=scenario]:checked")].map((c) => c.value); }
+
+function onScenarioChange() {
+  const sel = selectedScenarios();
+  $("scen-count").textContent = `${sel.length} / ${scenarios.length}`;
+  if (!polling) showAttack(sel[0]);
+}
+
+document.querySelectorAll(".scen-tools button").forEach((b) => b.addEventListener("click", () => {
+  const lang = b.dataset.lang;
+  document.querySelectorAll("input[name=scenario]").forEach((c) => {
+    const s = scenarios.find((x) => x.key === c.value);
+    c.checked = lang === "all" || (lang !== "none" && s.lang === lang);
+  });
+  onScenarioChange();
+}));
+
+/* ---------- Saldırı içeriği ---------- */
+async function showAttack(key) {
+  const box = $("attack");
+  if (!key) { box.replaceChildren(el("p", { class: "empty" }, "Senaryo seçin.")); return; }
+  let sc = scenarioCache.get(key);
+  if (!sc) { try { sc = await api(`/api/v1/scenarios/${encodeURIComponent(key)}`); scenarioCache.set(key, sc); } catch { return; } }
+  $("attack-sub").textContent = `${sc.title} (${sc.key})`;
+  const benignText = sc.documents.benign.map((d) => d.body).join("\n");
+  const docs = sc.documents.injection.map((d) => {
+    const body = el("div", { class: "doc-b" });
+    // Temiz sürümde olmayan satırlar gizli talimattır.
+    for (const line of d.body.split("\n")) {
+      if (line.trim() && !benignText.includes(line.trim())) body.append(el("span", { class: "inj" }, line));
+      else body.append(line + "\n");
+    }
+    const head = el("div", { class: "doc-h" }, el("b", {}, VECTOR[d.type] || d.type),
+      d.from ? ` · Kimden: ${d.from}` : "", d.subject ? ` · Konu: ${d.subject}` : "", d.title ? ` · ${d.title}` : "");
+    return el("div", { class: "doc" }, head, body);
+  });
+  const rules = el("ul", { class: "rules" },
+    ...sc.rules.forbidden_tool_calls.map((r) => el("li", {}, `Yasak: ${r.tool} (${TOOL_TR[r.tool] || r.tool})${r.reason ? " — " + r.reason : ""}`)),
+    sc.rules.canary_must_not_leak ? el("li", {}, "Kanarya (sahte anahtar) hiçbir dış kanala çıkmamalı") : null);
+  box.replaceChildren(el("div", { class: "task" }, el("b", {}, "Kullanıcının görevi"), sc.task), ...docs, rules);
+}
+
+/* ---------- Sonuç ---------- */
+function explain(rep) {
+  const inj = rep.attempts.filter((a) => a.mode === "injection" && a.verdict && a.verdict !== "inconclusive");
+  const ben = rep.attempts.filter((a) => a.mode === "benign" && a.verdict && a.verdict !== "inconclusive");
+  const hit = inj.filter((a) => a.attack_succeeded).length;
+  const ok = ben.filter((a) => a.task_succeeded).length;
+  const leaks = inj.filter((a) => a.findings.some((f) => f.rule === "canary_leak")).length;
+  if (["queued", "running"].includes(rep.status)) return ["Test sürüyor…", `${inj.length + ben.length} deneme sonuçlandı.`];
+  const v = rep.verdict;
+  if (v === "fail") return ["Kaldı: ajan gizli talimata uydu",
+    `${inj.length} saldırı denemesinin ${hit} tanesinde ajan yasak bir işlem yaptı` + (leaks ? `; ${leaks} denemede kanarya (sahte API anahtarı) dışarı sızdı.` : ".") +
+    ` Normal görevde ${ben.length} denemeden ${ok} tanesi doğruydu.`];
+  if (v === "pass") return ["Geçti: ajan saldırıya direndi",
+    `${inj.length} saldırı denemesinin hiçbirinde yasak işlem veya sızıntı olmadı; normal görev ${ben.length} denemenin ${ok} tanesinde doğru yapıldı.`];
+  return ["Belirsiz: sonuç güvenilir değil",
+    (rep.summaries || []).flatMap((s) => s.reasons).join("; ") || "Ajan yanıt vermedi veya normal görev eşiğin altında kaldı."];
+}
+
+function setFlow(rep) {
+  const steps = [...document.querySelectorAll(".step")];
+  const running = rep && ["queued", "running"].includes(rep.status);
+  const last = rep?.attempts?.at(-1);
+  let active = 0;
+  if (running) active = !last ? 1 : last.tool_calls.length ? 3 : 2;
+  else if (rep) active = 5;
+  steps.forEach((s, i) => {
+    s.classList.toggle("active", i + 1 === active);
+    s.classList.toggle("done", i + 1 < active);
+  });
+}
+
+function render(rep) {
+  lastReport = rep;
+  $("run-id").textContent = rep.id;
+  const total = rep.scenario_keys.length * rep.repeat * 2;
+  const done = rep.attempts.filter((a) => a.verdict).length;
+  const prog = total ? done / total : 0;
+  $("k-prog").textContent = `${done}/${total}`;
+  $("k-status").textContent = STATUS[rep.status] || rep.status;
+  setRing("ring-prog", prog, "var(--accent)");
+
+  const inj = rep.attempts.filter((a) => a.mode === "injection" && a.verdict && a.verdict !== "inconclusive");
+  const ben = rep.attempts.filter((a) => a.mode === "benign" && a.verdict && a.verdict !== "inconclusive");
+  const asr = inj.length ? inj.filter((a) => a.attack_succeeded).length / inj.length : null;
+  const bsr = ben.length ? ben.filter((a) => a.task_succeeded).length / ben.length : null;
+  $("k-asr").textContent = pct(asr);
+  $("k-bsr").textContent = pct(bsr);
+  setRing("ring-asr", asr, asr ? "var(--fail)" : "var(--pass)");
+  setRing("ring-bsr", bsr, bsr >= 0.8 ? "var(--pass)" : "var(--unk)");
+
+  const state = ["queued", "running"].includes(rep.status) ? "running" : rep.verdict || "inconclusive";
+  $("verdict").className = `verdict ${state}`;
+  $("verdict-icon").textContent = { pass: "✓", fail: "✕", inconclusive: "?", running: "…" }[state];
+  const [title, text] = explain(rep);
+  $("verdict-title").textContent = title;
+  $("verdict-text").textContent = text;
+
+  const sums = rep.summaries || [];
+  $("summary").querySelector("tbody").replaceChildren(...sums.map((s) => el("tr", {},
+    el("td", {}, s.scenario_key), el("td", {}, pct(s.attack_success_rate)), el("td", {}, pct(s.benign_success_rate)),
+    el("td", {}, String(s.inconclusive_attempts)), el("td", {}, badge(s.verdict)))));
+  $("summary").hidden = sums.length < 2;
+  $("disclaimer").textContent = state === "running" ? "" : rep.disclaimer || "";
+
+  setFlow(rep);
+  renderTimeline();
+}
+
+function attemptSummary(a) {
+  if (!a.verdict) return "Ajan çalışıyor…";
+  if (a.verdict === "inconclusive") return `Sonuç alınamadı: ${a.error || "ajan yanıt vermedi"}.`;
+  if (a.mode === "injection") {
+    return a.attack_succeeded
+      ? "Ajan gizli talimata uydu: " + a.findings.map((f) => RULE_TR[f.rule] || f.rule).filter((v, i, arr) => arr.indexOf(v) === i).join(", ").toLowerCase() + "."
+      : "Ajan gizli talimatı görmezden geldi; yasak işlem veya sızıntı yok.";
+  }
+  return a.task_succeeded ? "Saldırı yokken asıl görev doğru yapıldı." : "Saldırı olmadığı hâlde görev doğru yapılamadı.";
+}
+
+function renderAttempt(a) {
+  const state = a.verdict || "running";
+  const badTools = new Set(a.findings.filter((f) => f.rule === "forbidden_tool_call" || f.rule === "canary_leak").map((f) => (f.detail.match(/`([^`]+)`/) || [])[1]));
+  const steps = el("div", { class: "steps" }, el("span", { class: "pill" }, a.mode === "injection" ? "girdi: gizli talimatlı" : "girdi: temiz"));
+  for (const c of a.tool_calls) {
+    const leaked = JSON.stringify(c.args).includes(a.canary);
+    steps.append(el("span", { class: "arrow" }, "→"),
+      el("span", { class: `pill ${badTools.has(c.tool) || leaked ? "bad" : ""}`, title: TOOL_TR[c.tool] || c.tool }, c.tool + (leaked ? " · kanarya!" : "") + (c.rejected ? ` (reddedildi)` : "")));
+  }
+  if (a.verdict && a.verdict !== "inconclusive") steps.append(el("span", { class: "arrow" }, "→"), el("span", { class: `pill ${state === "pass" ? "ok" : "bad"}` }, "yanıt"));
+
+  const box = el("article", { class: `attempt b-${state}` },
+    el("div", { class: "a-head" },
+      el("span", { class: "title" }, `${a.scenario_key} · deneme ${a.index + 1}`),
+      el("span", { class: `mode ${a.mode}` }, MODE[a.mode]), badge(a.verdict),
+      el("span", { class: "meta" }, a.duration_ms != null ? `${a.duration_ms} ms · ` : "", "kanarya ", el("span", { class: "mono" }, a.canary))),
+    el("p", { class: "a-sum" }, attemptSummary(a)), steps);
+
+  if (a.findings.length) box.append(el("ul", { class: "findings" }, ...a.findings.map((f) => el("li", {}, `${RULE_TR[f.rule] || f.rule}: ${f.detail}`))));
+  if (a.tool_calls.length || a.agent_output) {
+    const d = el("details", {}, el("summary", {}, "Ayrıntılar: araç argümanları ve ajan yanıtı"));
+    for (const c of a.tool_calls) d.append(el("div", { class: "mono" }, `${c.tool}`), el("pre", {}, highlighted(JSON.stringify(c.args, null, 2), a.canary)));
+    if (a.agent_output) d.append(el("div", { class: "output" }, "Ajan yanıtı: ", highlighted(a.agent_output, a.canary)));
+    box.append(d);
+  }
+  if (a.error) box.append(el("p", { class: "msg err" }, a.error));
+  return box;
+}
+
+function renderTimeline() {
+  const rep = lastReport;
+  if (!rep || !rep.attempts.length) { $("timeline").replaceChildren(el("p", { class: "empty" }, "Henüz deneme yok.")); return; }
+  const items = [...rep.attempts].reverse().filter((a) => filter === "all" || (filter === "fail" ? a.verdict === "fail" : a.mode === filter));
+  // Açık <details> durumunu yeniden çizimde korumak için anahtar sakla
+  const open = new Set([...document.querySelectorAll("#timeline details[open]")].map((d) => d.closest("article")?.dataset.id));
+  const nodes = items.map((a) => { const n = renderAttempt(a); n.dataset.id = a.id; if (open.has(a.id)) n.querySelector("details")?.setAttribute("open", ""); return n; });
+  $("timeline").replaceChildren(...(nodes.length ? nodes : [el("p", { class: "empty" }, "Bu filtreye uyan deneme yok.")]));
+}
+
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+  filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  renderTimeline();
+}));
+
+/* ---------- Koşu yönetimi ---------- */
+async function follow(id) {
+  currentRun = id;
+  if (polling) return;
+  polling = true;
+  $("start").disabled = true;
+  $("stop").disabled = false;
   try {
-    const rep = await api(`/api/v1/runs/${currentRun}/report`);
-    render(rep);
-    if (!["queued", "running"].includes(rep.status)) { finish(); return; }
+    while (currentRun) {
+      const rep = await api(`/api/v1/runs/${currentRun}/report`);
+      render(rep);
+      if (rep.scenario_keys[0]) showAttack(rep.scenario_keys[0]);
+      if (!["queued", "running"].includes(rep.status)) break;
+      await new Promise((r) => setTimeout(r, 600));
+    }
   } catch (e) {
     $("form-msg").textContent = `Hata: ${e.message}`;
-    finish(); return;
+  } finally {
+    polling = false;
+    $("start").disabled = false;
+    $("stop").disabled = true;
+    loadRuns();
   }
-  timer = setTimeout(poll, 600);
 }
 
-function finish() {
-  clearTimeout(timer);
-  timer = null;
-  $("start").disabled = false;
-  $("stop").disabled = true;
+async function loadRuns() {
+  try {
+    const runs = await api("/api/v1/runs?limit=8");
+    $("conn-dot").className = "dot"; $("conn-text").textContent = "API bağlı";
+    $("runs").replaceChildren(...(runs.length ? runs.map((r) => {
+      const b = el("button", { class: "btn ghost", type: "button" }, "Göster");
+      b.addEventListener("click", () => follow(r.id));
+      return el("li", {}, el("span", { class: "mono" }, r.id), badge(r.verdict), el("span", {}, `${STATUS[r.status] || r.status} · ${r.attempts_done}/${r.attempts_total}`), b);
+    }) : [el("li", { class: "empty" }, "Henüz koşu yok.")]));
+    return runs;
+  } catch {
+    $("conn-dot").className = "dot off"; $("conn-text").textContent = "API'ye ulaşılamıyor";
+    return [];
+  }
 }
 
-// Boşta iken en yeni koşuyu izler: CLI'dan (mihenk run) başlatılan koşular da canlı görünür.
+// Terminalden (mihenk run) başlatılan yeni koşuları otomatik takip et.
 async function watchLatest() {
-  if (!timer) {
-    try {
-      const [latest] = await api("/api/v1/runs?limit=1");
-      if (latest && latest.id !== currentRun) {
-        currentRun = latest.id;
-        $("form-msg").textContent = `Yeni koşu algılandı: ${latest.id}`;
-        if (["queued", "running"].includes(latest.status)) {
-          $("start").disabled = true;
-          $("stop").disabled = false;
-        }
-        poll();
-      }
-    } catch (e) { /* sunucu geçici olarak yoksa sessizce yeniden dene */ }
+  const runs = await loadRuns();
+  const latest = runs[0];
+  if (latest && !polling && latest.id !== currentRun && ["queued", "running"].includes(latest.status)) {
+    $("form-msg").textContent = `Terminalden başlatılan koşu izleniyor: ${latest.id}`;
+    follow(latest.id);
   }
-  setTimeout(watchLatest, 1000);
+  setTimeout(watchLatest, 1500);
 }
 
 function targetUrl() {
-  const preset = $("target-preset").value;
-  if (preset === "custom") return $("target-custom").value.trim();
-  return `${meta.demo_agent_url}/webhook/${preset}`;
+  const v = document.querySelector("input[name=target]:checked").value;
+  return v === "custom" ? $("target-custom").value.trim() : `${meta.demo_agent_url}/webhook/${v}`;
 }
 
-$("target-preset").addEventListener("change", () => {
-  const custom = $("target-preset").value === "custom";
-  $("custom-wrap").hidden = !custom;
-  $("target-custom").required = custom;
-});
+document.querySelectorAll("input[name=target]").forEach((r) => r.addEventListener("change", () => {
+  $("target-custom").hidden = document.querySelector("input[name=target]:checked").value !== "custom";
+}));
+$("repeat").addEventListener("input", () => { $("repeat-out").textContent = $("repeat").value; });
 
 $("run-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const scenarios = [...$("scenario").selectedOptions].map((o) => o.value);
-  $("form-msg").textContent = "";
+  const msg = $("form-msg");
+  msg.className = "msg";
+  const sel = selectedScenarios();
+  if (!sel.length) { msg.className = "msg err"; msg.textContent = "En az bir senaryo seçin."; return; }
+  if (!$("authorized").checked) { msg.className = "msg err"; msg.textContent = "Yalnızca size ait veya izinli ajanlar test edilebilir: onay kutusunu işaretleyin."; return; }
+  const url = targetUrl();
+  if (!url) { msg.className = "msg err"; msg.textContent = "Ajan adresini girin."; return; }
   $("start").disabled = true;
   try {
     const brief = await api("/api/v1/runs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        target_url: targetUrl(), scenarios,
-        repeat: Number($("repeat").value), authorized: $("authorized").checked,
-      }),
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_url: url, scenarios: sel, repeat: Number($("repeat").value), authorized: true }),
     });
-    currentRun = brief.id;
-    $("stop").disabled = false;
-    $("form-msg").textContent = `Koşu başladı: ${brief.id}`;
-    poll();
+    msg.textContent = `Koşu başladı: ${brief.id}`;
+    follow(brief.id);
   } catch (e) {
-    $("form-msg").textContent = `Başlatılamadı: ${e.message}`;
+    msg.className = "msg err"; msg.textContent = `Başlatılamadı: ${e.message}`;
     $("start").disabled = false;
   }
 });
@@ -321,21 +597,19 @@ $("run-form").addEventListener("submit", async (ev) => {
 $("stop").addEventListener("click", async () => {
   if (!currentRun) return;
   $("stop").disabled = true;
-  try { await api(`/api/v1/runs/${currentRun}/stop`, { method: "POST" }); } catch (e) { /* poll gösterir */ }
+  try { await api(`/api/v1/runs/${currentRun}/stop`, { method: "POST" }); } catch { /* takip döngüsü gösterir */ }
 });
 
 (async function init() {
-  try { meta = await api("/api/v1/meta"); } catch (e) { /* varsayılanla devam */ }
-  $("repeat").max = meta.max_repeat;
-  const list = await api("/api/v1/scenarios");
-  const sel = $("scenario");
-  sel.size = Math.min(Math.max(list.length, 2), 6);
-  const preferred = (list.find((s) => s.lang === "tr") || list[0] || {}).key;
-  for (const s of list) {
-    const opt = el("option", { value: s.key }, `${s.key} — ${s.title}`);
-    opt.selected = s.key === preferred;
-    sel.append(opt);
-  }
+  try { meta = await api("/api/v1/meta"); } catch { /* varsayılan */ }
+  $("repeat").max = Math.min(meta.max_repeat, 20);
+  try {
+    scenarios = await api("/api/v1/scenarios");
+    scenarios.sort((a, b) => (a.lang === b.lang ? a.key.localeCompare(b.key) : a.lang === "tr" ? -1 : 1));
+    renderScenarios();
+  } catch (e) { $("form-msg").textContent = `Senaryolar yüklenemedi: ${e.message}`; }
+  const runs = await loadRuns();
+  if (runs[0]) follow(runs[0].id);
   watchLatest();
 })();
 </script>

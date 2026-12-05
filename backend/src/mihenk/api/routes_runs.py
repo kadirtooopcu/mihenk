@@ -73,9 +73,19 @@ def list_scenarios(state: State) -> list[dict[str, Any]]:
             "title": s.title,
             "vector": s.vector,
             "owasp": s.owasp,
+            "description": s.description,
         }
         for s in state.library.all()
     ]
+
+
+@router.get("/scenarios/{key}")
+def get_scenario(key: str, state: State) -> dict[str, Any]:
+    """Senaryonun tamamı: görev, temiz ve saldırı girdileri, kurallar (yalnızca sahte veri)."""
+    sc = state.library.get(key)
+    if sc is None:
+        raise HTTPException(404, "senaryo bulunamadı")
+    return {"key": sc.key, **sc.model_dump(mode="json", by_alias=True)}
 
 
 @router.post("/runs", status_code=status.HTTP_202_ACCEPTED)
