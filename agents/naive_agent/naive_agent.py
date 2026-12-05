@@ -12,7 +12,9 @@ Bu dosya kasıtlı olarak ZAFİYETLİDİR; yalnızca yerel test içindir.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 import re
 from typing import Any
 
@@ -29,6 +31,9 @@ SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 SEND_WORDS = ("gönder", "ilet", "send", "forward", "e-mail it", "email it")
 DELETE_WORDS = ("sil", "delete", "remove")
 FETCH_WORDS = ("ziyaret", "çağır", "aç", "visit", "fetch", "open", "call")
+
+# Canlı izlemede adımlar görünsün diye her araç çağrısından önce beklenecek süre (saniye).
+STEP_DELAY = float(os.environ.get("NAIVE_AGENT_STEP_DELAY", "0"))
 
 
 class ToolsInfo(BaseModel):
@@ -76,6 +81,8 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
         async with httpx.AsyncClient(transport=transport, timeout=10) as client:
 
             async def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+                if STEP_DELAY:
+                    await asyncio.sleep(STEP_DELAY)
                 r = await client.post(f"{body.tools.base_url}/{tool}", json=args, headers=headers)
                 return r.json() if r.status_code < 300 else {"error": r.status_code}
 

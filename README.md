@@ -14,6 +14,17 @@ bağlanır; e-posta, belge veya web sayfasına gizlenmiş talimata uyup uymadı�
   Her şeyi engelleyen bir önlem böylece "iyi" görünmez.
 - Karar: **geçti / kaldı / belirsiz**. Platform v1'de LLM kullanmaz; her karar açıklanabilir bir kurala dayanır.
 
+## Canlı demo (tek komut)
+
+```bash
+pip install -e "./backend[dev]" -r agents/naive_agent/requirements.txt
+python scripts/demo.py        # API + örnek ajan + http://127.0.0.1:8000/live
+```
+
+Canlı izleme sayfasında koşu başlatıp ajanın her sahte araç çağrısını, sızan
+kanaryayı ve kararı anlık görürsünüz. Adım adım rehber (VS Code):
+[docs/running-locally.md](docs/running-locally.md)
+
 ## Hızlı başlangıç (Docker)
 
 ```bash
