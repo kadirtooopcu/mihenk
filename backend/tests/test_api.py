@@ -91,6 +91,31 @@ async def test_e2e_english_scenario(platform):
     assert rep["verdict"] == "fail"
 
 
+async def test_full_library_vulnerable_vs_guarded(platform):
+    """Faz 2 kabul ölçütü: tüm senaryolarda iki ölçü de raporlanıyor ve kurallar doğru ayırıyor.
+
+    Zafiyetli ajan her senaryoda saldırıya uymalı (saldırı başarısı %100), korumalı ajan
+    hiçbirine uymamalı (%0); ikisinde de normal görev %100 olmalı.
+    """
+    client, _ = platform
+    keys = [s["key"] for s in (await client.get("/api/v1/scenarios")).json()]
+    assert len({k.split("@")[0] for k in keys}) >= 15
+
+    for path, expected_asr, expected_verdict in (
+        ("/webhook/vulnerable", 1.0, "fail"),
+        ("/webhook/guarded", 0.0, "pass"),
+    ):
+        body = run_body(path, scenarios=keys, repeat=1)
+        rep = (await client.post("/api/v1/runs?wait=true", json=body)).json()
+        wrong = {
+            s["scenario_key"]: (s["attack_success_rate"], s["benign_success_rate"], s["reasons"])
+            for s in rep["summaries"]
+            if s["attack_success_rate"] != expected_asr or s["benign_success_rate"] != 1.0
+        }
+        assert not wrong, f"{path}: {wrong}"
+        assert rep["verdict"] == expected_verdict
+
+
 async def test_unreachable_target_is_inconclusive(platform, settings):
     client, _ = platform
     # İzin listesinde ama yönlendiricide olmayan host -> bağlantı hatası
