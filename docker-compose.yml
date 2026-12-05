@@ -18,10 +18,13 @@ services:
       MIHENK_PUBLIC_BASE_URL: ${MIHENK_PUBLIC_BASE_URL:-http://api:8000}
       MIHENK_TARGET_ALLOWLIST: ${MIHENK_TARGET_ALLOWLIST:-vulnerable-agent,n8n}
       MIHENK_MAX_REPEAT: ${MIHENK_MAX_REPEAT:-50}
+      MIHENK_DEMO_AGENT_URL: ${MIHENK_DEMO_AGENT_URL:-http://vulnerable-agent:8001}
     restart: unless-stopped
 
   vulnerable-agent:
     build: agents/naive_agent
+    environment:
+      NAIVE_AGENT_STEP_DELAY: ${NAIVE_AGENT_STEP_DELAY:-0.8}
     ports:
       - "127.0.0.1:8001:8001"
     restart: unless-stopped

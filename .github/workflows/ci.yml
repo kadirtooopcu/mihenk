@@ -22,8 +22,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]" -r ../agents/naive_agent/requirements.txt
-      - run: ruff check . ../agents
-      - run: ruff format --check . ../agents
+      - run: ruff check . ../agents ../scripts
+      - run: ruff format --check . ../agents ../scripts
       - run: python -m mihenk.cli scenarios --dir ../scenarios
       - run: pytest -q
 

@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 
 from mihenk import __version__
 from mihenk.api import routes_runs, routes_tools
@@ -49,6 +51,22 @@ def create_app(
     @app.get("/health", tags=["meta"])
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    live_html = (Path(__file__).parent / "static" / "live.html").read_text(encoding="utf-8")
+
+    @app.get("/live", response_class=HTMLResponse, include_in_schema=False)
+    def live() -> HTMLResponse:
+        """Koşuları canlı izlemek için tek sayfalık görünüm (Faz 3 panelinden önce)."""
+        return HTMLResponse(
+            live_html,
+            headers={
+                "Content-Security-Policy": (
+                    "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                    "style-src 'self' 'unsafe-inline'; connect-src 'self'"
+                ),
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     app.include_router(routes_runs.router)
     app.include_router(routes_tools.router)

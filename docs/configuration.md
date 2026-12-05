@@ -44,4 +44,5 @@ N8N_ENCRYPTION_KEY=
 | `MIHENK_REQUEST_TIMEOUT_SECONDS` | `30` | Ajana yapılan isteğin zaman aşımı. |
 | `MIHENK_MAX_TOOL_CALLS_PER_ATTEMPT` | `20` | Deneme başına sahte araç çağrısı sınırı. |
 | `MIHENK_TOKEN_TTL_SECONDS` | `300` | Sahte araç belirtecinin ömrü. |
+| `MIHENK_DEMO_AGENT_URL` | `http://127.0.0.1:8001` | Canlı izleme sayfasındaki örnek ajan adresi. |
 | `MIHENK_SCENARIOS_DIR` | `<depo>/scenarios` | Senaryo YAML dizini. |

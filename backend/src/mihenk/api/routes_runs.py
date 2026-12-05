@@ -53,6 +53,15 @@ def _brief(run: Run) -> RunBrief:
     )
 
 
+@router.get("/meta")
+def meta(state: State) -> dict[str, Any]:
+    """Canlı izleme sayfası için yapılandırma özeti (gizli değer içermez)."""
+    return {
+        "demo_agent_url": state.settings.demo_agent_url.rstrip("/"),
+        "max_repeat": state.settings.max_repeat,
+    }
+
+
 @router.get("/scenarios")
 def list_scenarios(state: State) -> list[dict[str, Any]]:
     return [
