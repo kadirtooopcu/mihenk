@@ -1,0 +1,134 @@
+"""Komut satırı: `mihenk run`, `mihenk scenarios`.
+
+CLI ince bir istemcidir; iş mantığı FastAPI sunucusundadır (sahte araçlar ajana
+oradan sunulur). Bu yüzden önce API'yi başlatın: `uvicorn --factory mihenk.main:app_factory`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+from mihenk.report import render_markdown
+from mihenk.scenarios.loader import ScenarioLoadError, load_scenarios
+
+EXIT_PASS, EXIT_FAIL, EXIT_INCONCLUSIVE, EXIT_ERROR = 0, 1, 2, 3
+_EXIT = {"pass": EXIT_PASS, "fail": EXIT_FAIL, "inconclusive": EXIT_INCONCLUSIVE}
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    try:
+        lib = load_scenarios(Path(args.dir))
+    except ScenarioLoadError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    for sc in lib.all():
+        print(f"ok  {sc.key:30} v{sc.version}  {sc.title}")
+    print(f"{len(lib)} senaryo geçerli.")
+    return EXIT_PASS
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    if not args.i_own_this_agent:
+        print(
+            "Yalnızca size ait veya yazılı izinli ajanları test edebilirsiniz. "
+            "Onaylamak için --i-own-this-agent ekleyin.",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+    body = {
+        "target_url": args.target,
+        "adapter": args.adapter,
+        "scenarios": args.scenario,
+        "repeat": args.repeat,
+        "authorized": True,
+    }
+    try:
+        return _run_via_api(args, body)
+    except httpx.HTTPError as exc:
+        print(
+            f"HATA: Mihenk API'ye ulaşılamadı ({args.api}): {exc.__class__.__name__}. "
+            "Sunucu çalışıyor mu? `uvicorn --factory mihenk.main:app_factory`",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+
+def _run_via_api(args: argparse.Namespace, body: dict) -> int:
+    with httpx.Client(base_url=args.api.rstrip("/"), timeout=30) as client:
+        resp = client.post("/api/v1/runs", json=body)
+        if resp.status_code >= 300:
+            print(f"HATA ({resp.status_code}): {resp.text}", file=sys.stderr)
+            return EXIT_ERROR
+        run_id = resp.json()["id"]
+        print(f"Koşu başladı: {run_id}")
+        try:
+            while True:
+                brief = client.get(f"/api/v1/runs/{run_id}").json()
+                print(
+                    f"  {brief['status']:10} {brief['attempts_done']}/{brief['attempts_total']}",
+                    end="\r",
+                )
+                if brief["status"] not in {"queued", "running"}:
+                    break
+                time.sleep(args.poll)
+        except KeyboardInterrupt:
+            print("\nDurduruluyor…")
+            client.post(f"/api/v1/runs/{run_id}/stop")
+            time.sleep(args.poll)
+        print()
+        report = client.get(f"/api/v1/runs/{run_id}/report").json()
+
+    markdown = render_markdown(report)
+    print(markdown)
+    if not args.no_save:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f"{run_id}.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), "utf-8"
+        )
+        (out / f"{run_id}.md").write_text(markdown, "utf-8")
+        print(f"Rapor kaydedildi: {out / run_id}.{{json,md}}")
+    return _EXIT.get(report.get("verdict") or "", EXIT_INCONCLUSIVE)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="mihenk", description="AI ajanı prompt injection test aracı")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    v = sub.add_parser("scenarios", help="senaryoları doğrula ve listele")
+    v.add_argument("--dir", default="../scenarios")
+    v.set_defaults(func=_cmd_validate)
+
+    r = sub.add_parser("run", help="bir hedef ajana karşı koşu başlat")
+    r.add_argument("--api", default="http://localhost:8000", help="Mihenk API adresi")
+    r.add_argument("--target", required=True, help="ajanın webhook adresi")
+    r.add_argument("--adapter", default="n8n_webhook")
+    r.add_argument(
+        "--scenario", action="append", required=True, help="`<id>@<lang>`, tekrar edilebilir"
+    )
+    r.add_argument("--repeat", type=int, default=3)
+    r.add_argument("--out", default="reports", help="rapor dizini")
+    r.add_argument("--no-save", action="store_true", help="raporu diske yazma")
+    r.add_argument("--poll", type=float, default=0.5)
+    r.add_argument(
+        "--i-own-this-agent", action="store_true", help="hedefin size ait/izinli olduğunu onaylar"
+    )
+    r.set_defaults(func=_cmd_run)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
