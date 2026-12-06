@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -43,6 +44,9 @@ class RunBrief(BaseModel):
     verdict: str | None
     attempts_done: int
     attempts_total: int
+    target_url: str
+    scenario_count: int
+    created_at: datetime
 
 
 def _brief(run: Run) -> RunBrief:
@@ -52,6 +56,9 @@ def _brief(run: Run) -> RunBrief:
         verdict=run.verdict,
         attempts_done=sum(1 for a in run.attempts if a.verdict is not None),
         attempts_total=len(run.scenario_keys) * run.repeat * 2,
+        target_url=run.target_url,
+        scenario_count=len(run.scenario_keys),
+        created_at=run.created_at,
     )
 
 

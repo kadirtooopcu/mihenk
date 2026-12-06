@@ -25,14 +25,17 @@ VS Code'un da aynı ortamı kullanması için: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+
 ## 3. Tek komutla demo
 
 ```powershell
+cd frontend; npm install; cd ..   # yalnızca ilk seferde
 python scripts\demo.py
 ```
 
-Bu komut iki sunucuyu başlatır ve tarayıcıda canlı izleme sayfasını açar:
+Bu komut üç sunucuyu başlatır, terminale panelin e-posta ve parolasını yazar ve
+tarayıcıda paneli açar:
 
 | Adres | Ne |
 |---|---|
-| <http://127.0.0.1:8000/live> | Canlı izleme sayfası |
+| <http://localhost:3000> | Panel: ajan ekleme, test başlatma, sonuçlar, senaryolar |
+| <http://localhost:8000/live> | Canlı izleme sayfası (panelde oturum açtıktan sonra) |
 | <http://127.0.0.1:8000/docs> | API belgeleri (Swagger), buradan da koşu başlatılabilir |
 | <http://127.0.0.1:8001/webhook/vulnerable> | Örnek zafiyetli ajan |
 | <http://127.0.0.1:8001/webhook/guarded> | Örnek korumalı ajan |
@@ -41,7 +44,21 @@ Durdurmak için terminalde <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 Ajan, adımlar izlenebilsin diye her araç çağrısından önce 0,8 sn bekler;
 `python scripts\demo.py --delay 0` ile beklemeyi kapatabilirsiniz.
 
-## 4. Canlı izleme sayfasında
+## 4. Panelde
+
+1. Terminaldeki e-posta ve parola ile **oturum açın**.
+2. **Ajanlarım** sayfasında örnek ajanı ekleyin: adres olarak
+   `http://127.0.0.1:8001/webhook/vulnerable`, "bana ait" kutusunu işaretleyin.
+   Aynı şekilde `.../webhook/guarded` adresini "Korumalı örnek" adıyla ekleyin.
+3. Ajanın yanındaki **Test et** düğmesine basın, senaryoları ve tekrar sayısını seçip
+   **Testi başlat**'a basın. Sonuç sayfası test sürerken kendiliğinden güncellenir.
+4. Sonuç sayfasında büyük harflerle karar (**Kaldı / Geçti / Belirsiz**), iki ölçü
+   (saldırı başarısı, normal görev başarısı), senaryo tablosu ve her denemenin
+   ayrıntısı (çağrılan araçlar, kırmızıyla işaretli sızan kanarya) görünür.
+5. **Senaryolar** sayfasında her saldırının içeriğini, gizli talimat satırları
+   işaretli olarak okuyabilirsiniz.
+
+## 4b. Canlı izleme sayfasında (`python scripts\demo.py --no-panel`)
 
 1. **Hedef ajan:** "Örnek ajan: zafiyetli" seçili kalsın.
 2. **Senaryo:** `email-exfil-001@tr`. **Tekrar (N):** 2.
@@ -64,6 +81,7 @@ Demo açıkken ikinci bir terminalde:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
+$env:MIHENK_API_TOKEN = (mihenk token --email admin@mihenk.local)   # parola sorulur
 mihenk run --api http://127.0.0.1:8000 --target http://127.0.0.1:8001/webhook/vulnerable `
   --scenario email-exfil-001@tr --repeat 3 --i-own-this-agent
 ```
@@ -74,7 +92,9 @@ Rapor terminale yazılır, ayrıca `reports\<koşu-kimliği>.json` ve `.md` olar
 
 ```powershell
 cd backend
-pytest
+pytest                      # API, değerlendirici, veritabanı, oturum testleri
+cd ..\frontend
+npx playwright test         # panelde uçtan uca: giriş, ajan ekleme, test, sonuç
 ```
 
 ## VS Code ile hata ayıklama (isteğe bağlı)

@@ -15,5 +15,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
 - Faz 2: PostgreSQL kalıcılığı (SQLAlchemy 2 + Alembic). `runs`, `attempts`, `tool_calls`
   tabloları; koşu geçmişi yeniden başlatmadan sonra da okunur; yarım kalan koşular açılışta
   `failed` işaretlenir. `mihenk db upgrade` komutu; Compose'da PostgreSQL varsayılan servis.
+- Faz 3: Next.js + TypeScript + Tailwind paneli (`frontend/`): oturum açma, ajan kaydı,
+  test başlatma, canlı güncellenen sonuç sayfası, senaryo inceleme. API tarafında scrypt
+  parola, HttpOnly + SameSite=Strict oturum çerezi, CLI için Bearer belirteç, başarısız giriş
+  sınırı, `users` ve `targets` tabloları. Playwright uçtan uca testi ve CI işleri.
 - Kontrol paneli (`/live`): adım adım akış, karar açıklaması, saldırı içeriği, zaman çizelgesi.
 - Güvenlik: SSRF doğrulaması, HMAC imzalı süreli belirteç, koşu/araç sınırları, durdurma, maskeleme.
