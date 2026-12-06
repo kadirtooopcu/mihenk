@@ -77,6 +77,17 @@ kullanıcı görevinden alan ajan) karar **geçti** olur.
 
 CLI çıkış kodları: `0` geçti, `1` kaldı, `2` belirsiz, `3` hata — CI'da eşik olarak kullanılabilir.
 
+## Önlemin etkisini ölçmek ve iş akışını denetlemek
+
+```bash
+mihenk check agents/n8n/vulnerable-agent.workflow.json   # çalıştırmadan yapı riski; 1 = kritik/yüksek bulgu
+mihenk compare --before run_önceki --after run_sonraki   # önlemden önce/sonra; 1 = gerileme
+```
+
+İkisi panelde de var: **İş akışı kontrolü** n8n JSON'unu okuyup "güvenilmeyen içerik +
+hassas veri + dışarı gönderim" gibi riskli yapıları listeler; **Karşılaştır** iki testi
+yan yana koyar ve önlemin saldırıları azaltıp ajanın asıl işini bozmadığını gösterir.
+
 ## Kendi n8n ajanınızı test etmek
 
 1. İş akışınızın **test kopyasında** gerçek araç düğümlerini Mihenk'in sahte araç uçlarına yönlendirin.

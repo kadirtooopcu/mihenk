@@ -135,6 +135,11 @@ export default function RunPage() {
           <p className="mt-6 text-sm text-mute">
             {when(report.created_at)} başladı, {report.scenario_keys.length} senaryo, {report.repeat} tekrar.
           </p>
+          {!running ? (
+            <Link href={`/compare?after=${report.id}`} className={`${ghostButtonClass} mt-4`}>
+              Önceki bir testle karşılaştır
+            </Link>
+          ) : null}
         </div>
         <div className="space-y-6 self-center">
           <Meter

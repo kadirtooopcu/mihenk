@@ -160,6 +160,47 @@ def _cmd_token(args: argparse.Namespace) -> int:
     return EXIT_PASS
 
 
+def _cmd_check(args: argparse.Namespace) -> int:
+    """n8n iş akışını yerelde denetler (API gerekmez). Çıkış: 1 = kritik/yüksek bulgu var."""
+    from mihenk.static_check import WorkflowError, check_workflow_text, render_check_markdown
+
+    try:
+        result = check_workflow_text(Path(args.workflow).read_text(encoding="utf-8"))
+    except (OSError, WorkflowError) as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(render_check_markdown(result))
+    return EXIT_FAIL if result["risk"] in {"critical", "high"} else EXIT_PASS
+
+
+def _cmd_compare(args: argparse.Namespace) -> int:
+    """İki testi karşılaştırır. Çıkış: 0 = iyileşti/aynı, 1 = kötüleşti (CI'da gerileme kapısı)."""
+    from mihenk.compare import render_compare_markdown
+
+    token = os.environ.get("MIHENK_API_TOKEN", "")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        resp = httpx.get(
+            f"{args.api.rstrip('/')}/api/v1/compare",
+            params={"before": args.before, "after": args.after},
+            headers=headers,
+            timeout=30,
+        )
+    except httpx.HTTPError as exc:
+        print(f"HATA: API'ye ulaşılamadı: {exc.__class__.__name__}", file=sys.stderr)
+        return EXIT_ERROR
+    if resp.status_code != 200:
+        print(f"HATA ({resp.status_code}): {resp.json().get('detail')}", file=sys.stderr)
+        return EXIT_ERROR
+    result = resp.json()
+    print(render_compare_markdown(result))
+    worse = "worse" in {result["attack_success"]["change"], result["benign_success"]["change"]}
+    return EXIT_FAIL if worse else EXIT_PASS
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mihenk", description="AI ajanı prompt injection test aracı")
     sub = p.add_subparsers(dest="command", required=True)
@@ -201,6 +242,17 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--api", default="http://localhost:8000")
     t.add_argument("--email", required=True)
     t.set_defaults(func=_cmd_token)
+
+    ck = sub.add_parser("check", help="n8n iş akışı JSON'unu statik olarak denetle")
+    ck.add_argument("workflow", help="n8n'den dışa aktarılan .json dosyası")
+    ck.add_argument("--json", action="store_true", help="sonucu JSON olarak yaz")
+    ck.set_defaults(func=_cmd_check)
+
+    cp = sub.add_parser("compare", help="iki testi karşılaştır (önce / sonra)")
+    cp.add_argument("--api", default="http://localhost:8000")
+    cp.add_argument("--before", required=True, help="önceki testin kimliği (run_...)")
+    cp.add_argument("--after", required=True, help="sonraki testin kimliği (run_...)")
+    cp.set_defaults(func=_cmd_compare)
     return p
 
 

@@ -15,6 +15,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
 - Faz 2: PostgreSQL kalıcılığı (SQLAlchemy 2 + Alembic). `runs`, `attempts`, `tool_calls`
   tabloları; koşu geçmişi yeniden başlatmadan sonra da okunur; yarım kalan koşular açılışta
   `failed` işaretlenir. `mihenk db upgrade` komutu; Compose'da PostgreSQL varsayılan servis.
+- Faz 4: önce/sonra karşılaştırması (`GET /api/v1/compare`, `mihenk compare`, panelde
+  Karşılaştır sayfası): saldırı ve normal görev başarısındaki değişim, önlemin ajanın işini
+  bozduğuna dair uyarı. n8n iş akışı statik kontrolü (`POST /api/v1/static-check`,
+  `mihenk check`, panelde İş akışı kontrolü sayfası): ölümcül üçlü, modelin seçtiği alıcı,
+  silme aracı, korumasız webhook, sabit anahtar, kod aracı gibi kurallar (MHK-S01…S08).
 - Faz 3: Next.js + TypeScript + Tailwind paneli (`frontend/`): oturum açma, ajan kaydı,
   test başlatma, canlı güncellenen sonuç sayfası, senaryo inceleme. API tarafında scrypt
   parola, HttpOnly + SameSite=Strict oturum çerezi, CLI için Bearer belirteç, başarısız giriş

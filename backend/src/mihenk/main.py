@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from mihenk import __version__
-from mihenk.api import routes_auth, routes_runs, routes_targets, routes_tools
+from mihenk.api import routes_analysis, routes_auth, routes_runs, routes_targets, routes_tools
 from mihenk.api.deps import AppState
 from mihenk.config import Settings, get_settings
 from mihenk.runner import Runner
@@ -114,6 +114,7 @@ def create_app(
     app.include_router(routes_runs.public)
     app.include_router(routes_runs.router)
     app.include_router(routes_targets.router)
+    app.include_router(routes_analysis.router)
     app.include_router(routes_tools.router)
     return app
 

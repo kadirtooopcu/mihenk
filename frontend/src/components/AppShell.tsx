@@ -9,6 +9,8 @@ const NAV = [
   { href: "/", label: "Genel bakış" },
   { href: "/runs/new", label: "Yeni test" },
   { href: "/targets", label: "Ajanlarım" },
+  { href: "/compare", label: "Karşılaştır" },
+  { href: "/check", label: "İş akışı kontrolü" },
   { href: "/scenarios", label: "Senaryolar" },
 ];
 

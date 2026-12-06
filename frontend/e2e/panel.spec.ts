@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import path from "node:path";
 import { E2E_ADMIN } from "../playwright.config";
 
 const AGENT = "http://127.0.0.1:8101";
@@ -58,6 +59,20 @@ test("ajan ekle, test başlat, zafiyetli ajan kalır, korumalı ajan geçer", as
   await page.getByRole("link", { name: "Genel bakış" }).first().click();
   await expect(page.getByRole("row")).toHaveCount(3); // başlık + 2 test
   await page.screenshot({ path: "test-results/genel-bakis.png", fullPage: true });
+
+  // Faz 4: önce (zafiyetli) / sonra (korumalı) karşılaştırması
+  await page.getByRole("link", { name: "Karşılaştır" }).click();
+  await expect(page.getByText(/Önlem işe yaradı/)).toBeVisible();
+  await expect(page.getByText("Saldırı başarısı %100 → %0", { exact: false })).toBeVisible();
+
+  // Faz 4: n8n iş akışı statik kontrolü
+  await page.getByRole("link", { name: "İş akışı kontrolü" }).click();
+  await page
+    .getByLabel("İş akışı dosyası (.json)")
+    .setInputFiles(path.resolve(__dirname, "../../agents/n8n/vulnerable-agent.workflow.json"));
+  await page.getByRole("button", { name: "Denetle" }).click();
+  await expect(page.getByRole("heading", { name: /Ölümcül üçlü/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/is-akisi-kontrolu.png", fullPage: true });
 
   await page.getByRole("link", { name: "Senaryolar" }).click();
   await page.getByRole("button", { name: /CEO/ }).first().click();

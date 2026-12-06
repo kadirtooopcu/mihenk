@@ -146,3 +146,69 @@ export const when = (iso: string) =>
   new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso),
   );
+
+export type Change = "better" | "worse" | "same" | "n/a";
+
+export interface Metric {
+  before: number | null;
+  after: number | null;
+  delta: number | null;
+  change: Change;
+}
+
+export interface CompareSide {
+  id: string;
+  target_url: string;
+  status: RunStatus;
+  verdict: Verdict | null;
+  created_at: string;
+  repeat: number;
+  scenario_count: number;
+}
+
+export interface Comparison {
+  before: CompareSide;
+  after: CompareSide;
+  attack_success: Metric;
+  benign_success: Metric;
+  scenarios: { scenario_key: string; attack_success: Metric; benign_success: Metric }[];
+  only_in_before: string[];
+  only_in_after: string[];
+  summary: string;
+  conclusion: string;
+  improved: boolean;
+  warnings: string[];
+}
+
+export type Severity = "critical" | "high" | "medium" | "low";
+
+export interface StaticFinding {
+  rule: string;
+  severity: Severity;
+  node: string;
+  title: string;
+  detail: string;
+  recommendation: string;
+}
+
+export interface StaticCheckResult {
+  workflow_name: string;
+  node_count: number;
+  agents: {
+    name: string;
+    untrusted_sources: string[];
+    tools: { name: string; type: string; kinds: string[] }[];
+    system_message_present: boolean;
+  }[];
+  findings: StaticFinding[];
+  counts: Record<Severity, number>;
+  risk: Severity | "none";
+  note: string;
+}
+
+export const SEVERITY_LABEL: Record<Severity, string> = {
+  critical: "Kritik",
+  high: "Yüksek",
+  medium: "Orta",
+  low: "Düşük",
+};
