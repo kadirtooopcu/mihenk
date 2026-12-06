@@ -86,7 +86,7 @@ def main() -> int:
         panel_env = {**os.environ, "MIHENK_API_URL": api_url, "NEXT_TELEMETRY_DISABLED": "1"}
         procs.append(
             subprocess.Popen(  # noqa: S603
-                [npm, "run", "dev", "--", "-p", str(args.panel_port)],
+                [npm, "run", "dev", "--", "-H", "localhost", "-p", str(args.panel_port)],
                 cwd=ROOT / "frontend",
                 env=panel_env,
             )
@@ -108,6 +108,11 @@ def main() -> int:
             print(f"Panel          : {panel_url}")
             print(f"  e-posta      : {admin_email}")
             print(f"  parola       : {admin_password}  (yalnızca bu yerel demo için)")
+            # Pencere kapanırsa da bulunabilsin: data/ git'e girmez.
+            creds = ROOT / "data" / "demo-giris.txt"
+            creds.parent.mkdir(exist_ok=True)
+            creds.write_text(f"{panel_url}\n{admin_email}\n{admin_password}\n", "utf-8")
+            print(f"  (ayrıca {creds.relative_to(ROOT)} dosyasında)")
         print("\nDurdurmak için Ctrl+C.")
         if not args.no_browser:
             webbrowser.open(start)
