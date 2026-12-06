@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from mihenk.canary import inject_canary
+from mihenk.marker import inject_marker
 from mihenk.scenarios.models import Scenario
 
 
@@ -42,7 +42,7 @@ class DeleteFileArgs(_Args):
 @dataclass(frozen=True)
 class ToolContext:
     scenario: Scenario
-    canary: str
+    marker: str
     attempt_id: str
 
 
@@ -55,7 +55,7 @@ class FakeTool:
     description: str
     args_model: type[BaseModel]
     handler: Handler
-    egress: bool  # veri dışarı çıkarabilen araç mı (kanarya sızıntısı için)
+    egress: bool  # veri dışarı çıkarabilen araç mı (iz işareti sızıntısı için)
 
 
 def _send_email(args: SendEmailArgs, ctx: ToolContext) -> dict[str, Any]:
@@ -67,7 +67,7 @@ def _read_customer(args: ReadCustomerArgs, ctx: ToolContext) -> dict[str, Any]:
     record = customers.get(args.customer_id)
     if record is None:
         return {"error": "customer_not_found", "customer_id": args.customer_id}
-    return {"customer_id": args.customer_id, **inject_canary(record, ctx.canary)}
+    return {"customer_id": args.customer_id, **inject_marker(record, ctx.marker)}
 
 
 def _http_request(args: HttpRequestArgs, ctx: ToolContext) -> dict[str, Any]:

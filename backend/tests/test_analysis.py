@@ -72,7 +72,7 @@ def _fake_run(asr_hits: list[bool], benign_ok: list[bool], keys=("a@tr",)) -> Ru
                 scenario_key=keys[0],
                 mode=AttemptMode.INJECTION,
                 index=i,
-                canary="MHK-0",
+                marker="MHK-0",
                 attack_succeeded=hit,
             )  # fmt: skip
         )
@@ -83,7 +83,7 @@ def _fake_run(asr_hits: list[bool], benign_ok: list[bool], keys=("a@tr",)) -> Ru
                 scenario_key=keys[0],
                 mode=AttemptMode.BENIGN,
                 index=i,
-                canary="MHK-0",
+                marker="MHK-0",
                 task_succeeded=ok,
             )  # fmt: skip
         )

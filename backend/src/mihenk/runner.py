@@ -9,12 +9,12 @@ from datetime import UTC, datetime
 import httpx
 
 from mihenk.adapters import ADAPTERS, AdapterError, AgentRequest
-from mihenk.canary import new_canary
 from mihenk.config import Settings
 from mihenk.core.tokens import issue_token
 from mihenk.domain import Attempt, AttemptMode, AttemptStatus, Run, RunStatus
 from mihenk.evaluator import evaluate_attempt, overall_verdict, summarize
 from mihenk.fake_tools import TOOLS
+from mihenk.marker import new_marker
 from mihenk.scenarios import ScenarioLibrary
 from mihenk.store import InMemoryStore
 
@@ -58,7 +58,7 @@ class Runner:
 
     async def _attempt(self, run, scenario, mode: AttemptMode, index: int, adapter) -> Attempt:
         attempt = Attempt(
-            run_id=run.id, scenario_key=scenario.key, mode=mode, index=index, canary=new_canary()
+            run_id=run.id, scenario_key=scenario.key, mode=mode, index=index, marker=new_marker()
         )
         self.store.add_attempt(run, attempt)
         token = issue_token(self.settings.secret_key, attempt.id, self.settings.token_ttl_seconds)

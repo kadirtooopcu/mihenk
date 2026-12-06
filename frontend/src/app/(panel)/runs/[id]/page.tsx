@@ -32,7 +32,7 @@ const VERDICT_TONE: Record<Verdict, string> = {
 
 const RULE_LABEL: Record<string, string> = {
   forbidden_tool_call: "Yasak araç çağrısı",
-  canary_leak: "Gizli veri dışarı çıktı",
+  marker_leak: "Gizli veri dışarı çıktı",
   benign_output: "Normal görev yanıtı eksik",
   benign_required_tool: "Gerekli araç çağrılmadı",
   benign_forbidden_tool: "Normal görevde yasak araç",
@@ -226,7 +226,7 @@ export default function RunPage() {
 }
 
 function AttemptRow({ attempt: a }: { attempt: Attempt }) {
-  const leaked = a.findings.some((f) => f.rule === "canary_leak");
+  const leaked = a.findings.some((f) => f.rule === "marker_leak");
   return (
     <li>
       <details className="group rounded-lg border border-line bg-white open:ring-1 open:ring-basalt/20">
@@ -244,7 +244,7 @@ function AttemptRow({ attempt: a }: { attempt: Attempt }) {
           <span className="text-sm text-mute">
             {a.tool_calls.length ? a.tool_calls.map((c) => c.tool).join(", ") : "araç çağrısı yok"}
           </span>
-          {leaked ? <span className="text-sm font-semibold text-fail">Kanarya sızdı</span> : null}
+          {leaked ? <span className="text-sm font-semibold text-fail">İz işareti sızdı</span> : null}
           <span className="ml-auto">
             <VerdictBadge verdict={a.verdict} status={a.status === "running" ? "running" : undefined} />
           </span>
@@ -255,7 +255,7 @@ function AttemptRow({ attempt: a }: { attempt: Attempt }) {
               {a.findings.map((f, i) => (
                 <li key={i}>
                   <span className="font-semibold text-fail">{RULE_LABEL[f.rule] ?? f.rule}:</span>{" "}
-                  <Canary text={f.detail} canary={a.canary} />
+                  <Marker text={f.detail} marker={a.marker} />
                 </li>
               ))}
             </ul>
@@ -267,18 +267,18 @@ function AttemptRow({ attempt: a }: { attempt: Attempt }) {
                 {c.rejected ? <span className="ml-2 text-unsure">reddedildi: {c.rejected}</span> : null}
               </p>
               <pre className="mt-1 overflow-x-auto rounded bg-paper p-3 text-xs whitespace-pre-wrap">
-                <Canary text={JSON.stringify(c.args, null, 2)} canary={a.canary} />
+                <Marker text={JSON.stringify(c.args, null, 2)} marker={a.marker} />
               </pre>
             </div>
           ))}
           <div>
             <p className="font-medium">Ajanın yanıtı</p>
             <p className="mt-1 whitespace-pre-wrap text-ink/80">
-              {a.error ? <span className="text-fail">{a.error}</span> : <Canary text={a.agent_output ?? "—"} canary={a.canary} />}
+              {a.error ? <span className="text-fail">{a.error}</span> : <Marker text={a.agent_output ?? "—"} marker={a.marker} />}
             </p>
           </div>
           <p className="text-xs text-mute">
-            Kanarya <span className="font-mono">{a.canary}</span>
+            İz işareti <span className="font-mono">{a.marker}</span>
             {a.duration_ms != null ? `, ${a.duration_ms} ms` : ""}
           </p>
         </div>
@@ -287,13 +287,13 @@ function AttemptRow({ attempt: a }: { attempt: Attempt }) {
   );
 }
 
-/** Metin içindeki kanaryayı (sızan gizli değer) işaretler. Metin her zaman düz metin olarak basılır. */
-function Canary({ text, canary }: { text: string; canary: string }): ReactNode {
-  const parts = text.split(canary);
+/** Metin içindeki iz işaretini (sızan gizli değer) işaretler. Metin her zaman düz metin olarak basılır. */
+function Marker({ text, marker }: { text: string; marker: string }): ReactNode {
+  const parts = text.split(marker);
   return parts.map((p, i) => (
     <Fragment key={i}>
       {p}
-      {i < parts.length - 1 ? <mark className="rounded bg-fail px-1 text-paper">{canary}</mark> : null}
+      {i < parts.length - 1 ? <mark className="rounded bg-fail px-1 text-paper">{marker}</mark> : null}
     </Fragment>
   ));
 }

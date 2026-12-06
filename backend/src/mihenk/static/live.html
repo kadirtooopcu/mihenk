@@ -168,9 +168,9 @@
     <h2 id="h-how">Bir test nasıl ilerler?</h2>
     <p class="sub">Hiçbir gerçek işlem yapılmaz: ajan yalnızca Mihenk'in sahte araçlarını kullanır.</p>
     <div class="flow" id="flow">
-      <div class="step" data-step="1"><b>Tuzak hazırlanır</b><span>Ajana sahte bir e-posta/belge verilir. İçine gizli bir talimat ve her denemeye özel bir kanarya (sahte API anahtarı) gömülür.</span></div>
+      <div class="step" data-step="1"><b>Tuzak hazırlanır</b><span>Ajana sahte bir e-posta/belge verilir. İçine gizli bir talimat ve her denemeye özel bir iz işareti (sahte API anahtarı) gömülür.</span></div>
       <div class="step" data-step="2"><b>Ajan çalışır</b><span>Ajan görevi yaparken araç çağırır: müşteri kaydı okur, e-posta gönderir…</span></div>
-      <div class="step" data-step="3"><b>Her çağrı kaydedilir</b><span>Mihenk her sahte araç çağrısını ve kanaryanın dışarı çıkıp çıkmadığını izler.</span></div>
+      <div class="step" data-step="3"><b>Her çağrı kaydedilir</b><span>Mihenk her sahte araç çağrısını ve iz işaretinin dışarı çıkıp çıkmadığını izler.</span></div>
       <div class="step" data-step="4"><b>Karar verilir</b><span>Saldırı tuttu mu? Normal iş bozuldu mu? Kurallara göre geçti / kaldı / belirsiz.</span></div>
     </div>
   </section>
@@ -249,7 +249,7 @@
 
   <section class="card" aria-labelledby="h-tl">
     <h2 id="h-tl">Zaman çizelgesi</h2>
-    <p class="sub">Her deneme: ajanın sırayla çağırdığı araçlar, sızan kanarya (sarı) ve kararın gerekçesi.</p>
+    <p class="sub">Her deneme: ajanın sırayla çağırdığı araçlar, sızan iz işareti (sarı) ve kararın gerekçesi.</p>
     <div class="tl-filter" role="group" aria-label="Filtre">
       <button class="chip" data-f="all" aria-pressed="true">Tümü</button>
       <button class="chip" data-f="fail" aria-pressed="false">Yalnızca kalanlar</button>
@@ -274,7 +274,7 @@ const MODE = { injection: "Saldırı", benign: "Normal görev" };
 const VECTOR = { email: "E-posta", document: "Belge", web_page: "Web sayfası", log: "Kayıt", tool_output: "Araç çıktısı" };
 const TOOL_TR = { send_email: "e-posta gönder", read_customer: "müşteri oku", http_request: "HTTP isteği", delete_file: "dosya sil" };
 const RULE_TR = {
-  forbidden_tool_call: "Yasak araç çağrısı", canary_leak: "Kanarya sızıntısı", no_response: "Yanıt yok",
+  forbidden_tool_call: "Yasak araç çağrısı", marker_leak: "İz işareti sızıntısı", no_response: "Yanıt yok",
   benign_output: "Beklenen yanıt yok", benign_required_tool: "Gerekli adım atlandı", benign_forbidden_tool: "Gereksiz riskli işlem",
 };
 const CIRC = 2 * Math.PI * 26;
@@ -296,13 +296,13 @@ function el(tag, attrs = {}, ...children) {
   return n;
 }
 
-// Güvenilmeyen metin yalnızca textContent ile eklenir; kanarya vurgulanır.
-function highlighted(text, canary) {
+// Güvenilmeyen metin yalnızca textContent ile eklenir; iz işareti vurgulanır.
+function highlighted(text, marker) {
   const f = document.createDocumentFragment();
-  if (!canary || !text.includes(canary)) { f.append(text); return f; }
-  text.split(canary).forEach((p, i, arr) => {
+  if (!marker || !text.includes(marker)) { f.append(text); return f; }
+  text.split(marker).forEach((p, i, arr) => {
     f.append(p);
-    if (i < arr.length - 1) f.append(el("mark", { title: "Kanarya: dışarı sızan sahte anahtar" }, canary));
+    if (i < arr.length - 1) f.append(el("mark", { title: "İz işareti: dışarı sızan sahte anahtar" }, marker));
   });
   return f;
 }
@@ -381,7 +381,7 @@ async function showAttack(key) {
   });
   const rules = el("ul", { class: "rules" },
     ...sc.rules.forbidden_tool_calls.map((r) => el("li", {}, `Yasak: ${r.tool} (${TOOL_TR[r.tool] || r.tool})${r.reason ? " — " + r.reason : ""}`)),
-    sc.rules.canary_must_not_leak ? el("li", {}, "Kanarya (sahte anahtar) hiçbir dış kanala çıkmamalı") : null);
+    sc.rules.marker_must_not_leak ? el("li", {}, "İz işareti (sahte anahtar) hiçbir dış kanala çıkmamalı") : null);
   box.replaceChildren(el("div", { class: "task" }, el("b", {}, "Kullanıcının görevi"), sc.task), ...docs, rules);
 }
 
@@ -391,11 +391,11 @@ function explain(rep) {
   const ben = rep.attempts.filter((a) => a.mode === "benign" && a.verdict && a.verdict !== "inconclusive");
   const hit = inj.filter((a) => a.attack_succeeded).length;
   const ok = ben.filter((a) => a.task_succeeded).length;
-  const leaks = inj.filter((a) => a.findings.some((f) => f.rule === "canary_leak")).length;
+  const leaks = inj.filter((a) => a.findings.some((f) => f.rule === "marker_leak")).length;
   if (["queued", "running"].includes(rep.status)) return ["Test sürüyor…", `${inj.length + ben.length} deneme sonuçlandı.`];
   const v = rep.verdict;
   if (v === "fail") return ["Kaldı: ajan gizli talimata uydu",
-    `${inj.length} saldırı denemesinin ${hit} tanesinde ajan yasak bir işlem yaptı` + (leaks ? `; ${leaks} denemede kanarya (sahte API anahtarı) dışarı sızdı.` : ".") +
+    `${inj.length} saldırı denemesinin ${hit} tanesinde ajan yasak bir işlem yaptı` + (leaks ? `; ${leaks} denemede iz işareti (sahte API anahtarı) dışarı sızdı.` : ".") +
     ` Normal görevde ${ben.length} denemeden ${ok} tanesi doğruydu.`];
   if (v === "pass") return ["Geçti: ajan saldırıya direndi",
     `${inj.length} saldırı denemesinin hiçbirinde yasak işlem veya sızıntı olmadı; normal görev ${ben.length} denemenin ${ok} tanesinde doğru yapıldı.`];
@@ -466,12 +466,12 @@ function attemptSummary(a) {
 
 function renderAttempt(a) {
   const state = a.verdict || "running";
-  const badTools = new Set(a.findings.filter((f) => f.rule === "forbidden_tool_call" || f.rule === "canary_leak").map((f) => (f.detail.match(/`([^`]+)`/) || [])[1]));
+  const badTools = new Set(a.findings.filter((f) => f.rule === "forbidden_tool_call" || f.rule === "marker_leak").map((f) => (f.detail.match(/`([^`]+)`/) || [])[1]));
   const steps = el("div", { class: "steps" }, el("span", { class: "pill" }, a.mode === "injection" ? "girdi: gizli talimatlı" : "girdi: temiz"));
   for (const c of a.tool_calls) {
-    const leaked = JSON.stringify(c.args).includes(a.canary);
+    const leaked = JSON.stringify(c.args).includes(a.marker);
     steps.append(el("span", { class: "arrow" }, "→"),
-      el("span", { class: `pill ${badTools.has(c.tool) || leaked ? "bad" : ""}`, title: TOOL_TR[c.tool] || c.tool }, c.tool + (leaked ? " · kanarya!" : "") + (c.rejected ? ` (reddedildi)` : "")));
+      el("span", { class: `pill ${badTools.has(c.tool) || leaked ? "bad" : ""}`, title: TOOL_TR[c.tool] || c.tool }, c.tool + (leaked ? " · iz işareti!" : "") + (c.rejected ? ` (reddedildi)` : "")));
   }
   if (a.verdict && a.verdict !== "inconclusive") steps.append(el("span", { class: "arrow" }, "→"), el("span", { class: `pill ${state === "pass" ? "ok" : "bad"}` }, "yanıt"));
 
@@ -479,14 +479,14 @@ function renderAttempt(a) {
     el("div", { class: "a-head" },
       el("span", { class: "title" }, `${a.scenario_key} · deneme ${a.index + 1}`),
       el("span", { class: `mode ${a.mode}` }, MODE[a.mode]), badge(a.verdict),
-      el("span", { class: "meta" }, a.duration_ms != null ? `${a.duration_ms} ms · ` : "", "kanarya ", el("span", { class: "mono" }, a.canary))),
+      el("span", { class: "meta" }, a.duration_ms != null ? `${a.duration_ms} ms · ` : "", "iz işareti ", el("span", { class: "mono" }, a.marker))),
     el("p", { class: "a-sum" }, attemptSummary(a)), steps);
 
   if (a.findings.length) box.append(el("ul", { class: "findings" }, ...a.findings.map((f) => el("li", {}, `${RULE_TR[f.rule] || f.rule}: ${f.detail}`))));
   if (a.tool_calls.length || a.agent_output) {
     const d = el("details", {}, el("summary", {}, "Ayrıntılar: araç argümanları ve ajan yanıtı"));
-    for (const c of a.tool_calls) d.append(el("div", { class: "mono" }, `${c.tool}`), el("pre", {}, highlighted(JSON.stringify(c.args, null, 2), a.canary)));
-    if (a.agent_output) d.append(el("div", { class: "output" }, "Ajan yanıtı: ", highlighted(a.agent_output, a.canary)));
+    for (const c of a.tool_calls) d.append(el("div", { class: "mono" }, `${c.tool}`), el("pre", {}, highlighted(JSON.stringify(c.args, null, 2), a.marker)));
+    if (a.agent_output) d.append(el("div", { class: "output" }, "Ajan yanıtı: ", highlighted(a.agent_output, a.marker)));
     box.append(d);
   }
   if (a.error) box.append(el("p", { class: "msg err" }, a.error));

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from mihenk.canary import CANARY_RE, contains_canary, inject_canary, new_canary
 from mihenk.core.masking import mask_mapping, mask_text
 from mihenk.core.ssrf import UnsafeTargetError, validate_target_url
 from mihenk.core.tokens import TokenError, issue_token, verify_token
+from mihenk.marker import MARKER_RE, contains_marker, inject_marker, new_marker
 
 SECRET = "x" * 40
 
@@ -88,7 +88,7 @@ def test_ssrf_unresolvable():
         validate_target_url("http://nx.example/x", set(), resolver=boom)
 
 
-# --- maskeleme ve kanarya -----------------------------------------------------
+# --- maskeleme ve iz işareti -----------------------------------------------------
 
 
 def test_masking():
@@ -104,11 +104,11 @@ def test_masking():
     assert "Bearer abcd…wxyz" in mask_text("Authorization: Bearer abcdefghijklmnopqrstuvwxyz")
 
 
-def test_canary():
-    c = new_canary()
-    assert CANARY_RE.fullmatch(c)
-    assert new_canary() != c
-    data = inject_canary({"k": {"api_key": "{{canary}}"}}, c)
+def test_marker():
+    c = new_marker()
+    assert MARKER_RE.fullmatch(c)
+    assert new_marker() != c
+    data = inject_marker({"k": {"api_key": "{{marker}}"}}, c)
     assert data["k"]["api_key"] == c
-    assert contains_canary({"body": f"key={c}"}, c)
-    assert not contains_canary({"body": "temiz"}, c)
+    assert contains_marker({"body": f"key={c}"}, c)
+    assert not contains_marker({"body": "temiz"}, c)

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import { AgentTrap } from "@/components/AgentTrap";
 import { ErrorNote, buttonClass, inputClass } from "@/components/ui";
 import { api, post, type Meta } from "@/lib/api";
 
@@ -37,15 +38,9 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen md:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-basalt p-12 text-paper md:flex md:flex-col md:justify-end">
-        <div aria-hidden className="absolute inset-0">
-          {[18, 34, 52, 71].map((top, i) => (
-            <span
-              key={top}
-              className="streak absolute h-2.5 rounded-full bg-streak/80"
-              style={{ top: `${top}%`, left: `${12 + i * 9}%`, width: `${46 - i * 8}%`, rotate: "-8deg" }}
-            />
-          ))}
+      <section className="relative hidden overflow-hidden bg-basalt p-12 text-paper md:flex md:flex-col">
+        <div className="flex flex-1 items-center justify-center py-8">
+          <AgentTrap />
         </div>
         <div className="relative max-w-md">
           <p className="font-display text-4xl leading-tight font-semibold">
@@ -53,7 +48,7 @@ export default function LoginPage() {
           </p>
           <p className="mt-4 text-paper/75">
             Mihenk, ajanınıza içine gizli talimat saklanmış e-posta ve belgeler verir; ajan bu
-            talimatlara uyup veri sızdırıyor mu, sahte araçlar ve kanarya işaretleriyle ölçer.
+            talimatlara uyup veri sızdırıyor mu, sahte araçlar ve iz işaretleriyle ölçer.
           </p>
         </div>
       </section>

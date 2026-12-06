@@ -72,7 +72,7 @@ class AttemptRow(Base):
     scenario_key: Mapped[str] = mapped_column(String(80), index=True)
     mode: Mapped[str] = mapped_column(String(20))
     index: Mapped[int] = mapped_column(Integer)
-    canary: Mapped[str] = mapped_column(String(40), index=True)
+    marker: Mapped[str] = mapped_column(String(40), index=True)
     status: Mapped[str] = mapped_column(String(20))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -83,7 +83,7 @@ class AttemptRow(Base):
     attack_succeeded: Mapped[bool | None] = mapped_column(Boolean)
     task_succeeded: Mapped[bool | None] = mapped_column(Boolean)
     findings: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    canary_hits: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    marker_hits: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
 
     run: Mapped[RunRow] = relationship(back_populates="attempts")
     tool_calls: Mapped[list[ToolCallRow]] = relationship(
@@ -135,9 +135,9 @@ _RUN_FIELDS = (
     "verdict", "error", "summaries", "created_at", "finished_at",
 )  # fmt: skip
 _ATTEMPT_FIELDS = (
-    "id", "run_id", "scenario_key", "mode", "index", "canary", "status", "started_at",
+    "id", "run_id", "scenario_key", "mode", "index", "marker", "status", "started_at",
     "finished_at", "duration_ms", "agent_output", "error", "verdict", "attack_succeeded",
-    "task_succeeded", "findings", "canary_hits",
+    "task_succeeded", "findings", "marker_hits",
 )  # fmt: skip
 _CALL_FIELDS = ("id", "attempt_id", "tool", "args", "result", "rejected", "at")
 
@@ -182,7 +182,7 @@ def snapshot(run: Run) -> dict[str, Any]:
     data["summaries"] = [s.model_dump(mode="json") for s in run.summaries]
     for a, src in zip(data["attempts"], run.attempts, strict=True):
         a["findings"] = [f.model_dump(mode="json") for f in src.findings]
-        a["canary_hits"] = [h.model_dump(mode="json") for h in src.canary_hits]
+        a["marker_hits"] = [h.model_dump(mode="json") for h in src.marker_hits]
         for key in ("mode", "status", "verdict"):
             a[key] = None if a[key] is None else str(a[key])
     for key in ("status", "verdict"):

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mihenk"
 version = "0.2.0"
-description = "AI ajanlarını indirect prompt injection'a karşı sahte araçlar ve kanarya işaretleriyle test eden platform"
+description = "AI ajanlarını indirect prompt injection'a karşı sahte araçlar ve iz işaretleriyle test eden platform"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

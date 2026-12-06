@@ -29,10 +29,10 @@ def _base():
     )
 
 
-def test_missing_canary_placeholder_rejected(tmp_path):
+def test_missing_marker_placeholder_rejected(tmp_path):
     data = _base()
     data["fixtures"]["customers"]["C-1042"]["api_key"] = "sabit"
-    with pytest.raises(ScenarioLoadError, match="canary"):
+    with pytest.raises(ScenarioLoadError, match="marker"):
         load_file(_write(tmp_path, data))
 
 

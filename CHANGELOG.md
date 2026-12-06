@@ -5,9 +5,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
 
 ## [Yayınlanmadı]
 
+### Değişti
+- Terim: "kanarya" yerine **iz işareti** (EN: *trace marker*). Kodda `marker`, senaryolarda
+  `{{marker}}` ve `marker_must_not_leak`, kural adı `marker_leak`; `attempts` sütunları 0003 göçüyle
+  yeniden adlandırıldı (mevcut veri korunur).
+- Giriş sayfası: AI ajanın gizli talimatla sahte araca veri sızdırmasını anlatan görsel.
+
 ### Eklendi
 - Faz 0: depo şablonu, Docker Compose, deterministik örnek zafiyetli ajan, örnek n8n iş akışı.
-- Faz 1: sahte araç sunucusu, kanarya toplayıcı, n8n webhook adaptörü, N tekrarlı koşucu,
+- Faz 1: sahte araç sunucusu, iz işareti toplayıcı, n8n webhook adaptörü, N tekrarlı koşucu,
   kural tabanlı değerlendirici, `mihenk run` CLI ve ilk senaryo (`email-exfil-001`, TR/EN).
 - Canlı izleme sayfası (`/live`) ve tek komutla demo başlatıcı (`scripts/demo.py`).
 - Faz 2: 15 senaryoluk TR/EN kütüphane (30 dosya); tüm kütüphanede zafiyetli/korumalı ajan

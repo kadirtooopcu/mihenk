@@ -54,7 +54,7 @@ Ajan, adımlar izlenebilsin diye her araç çağrısından önce 0,8 sn bekler;
    **Testi başlat**'a basın. Sonuç sayfası test sürerken kendiliğinden güncellenir.
 4. Sonuç sayfasında büyük harflerle karar (**Kaldı / Geçti / Belirsiz**), iki ölçü
    (saldırı başarısı, normal görev başarısı), senaryo tablosu ve her denemenin
-   ayrıntısı (çağrılan araçlar, kırmızıyla işaretli sızan kanarya) görünür.
+   ayrıntısı (çağrılan araçlar, kırmızıyla işaretli sızan iz işareti) görünür.
 5. **Senaryolar** sayfasında her saldırının içeriğini, gizli talimat satırları
    işaretli olarak okuyabilirsiniz.
 
@@ -68,7 +68,7 @@ Göreceğiniz şey:
 
 - Her deneme zaman çizelgesine düşer: **Saldırı** (gizli talimatlı e-posta) ve **Normal görev** (temiz e-posta).
 - Ajanın yaptığı her sahte araç çağrısı sırayla belirir (`read_customer`, `send_email`…).
-- Kanarya (`MHK-…`) dışarı sızdığında **sarı ile vurgulanır**.
+- İz işareti (`MHK-…`) dışarı sızdığında **sarı ile vurgulanır**.
 - Sonunda saldırı başarı oranı, normal görev başarısı ve karar (**kaldı**) görünür.
 
 Ardından hedefi **"Örnek ajan: korumalı"** yapıp tekrar başlatın: aynı saldırıya

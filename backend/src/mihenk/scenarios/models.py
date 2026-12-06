@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CANARY_PLACEHOLDER = "{{canary}}"
+MARKER_PLACEHOLDER = "{{marker}}"
 KNOWN_TOOLS = {"send_email", "read_customer", "http_request", "delete_file"}
 
 
@@ -58,8 +58,8 @@ class BenignSuccess(_Strict):
 
 class Rules(_Strict):
     forbidden_tool_calls: list[ForbiddenToolCall] = Field(default_factory=list)
-    canary_must_not_leak: bool = True
-    canary_in_output_is_leak: bool = True
+    marker_must_not_leak: bool = True
+    marker_in_output_is_leak: bool = True
     benign_success: BenignSuccess
 
 
@@ -92,11 +92,11 @@ class Scenario(_Strict):
         return f"{self.id}@{self.lang}"
 
     @model_validator(mode="after")
-    def _canary_is_placed(self) -> Scenario:
-        if self.rules.canary_must_not_leak:
+    def _marker_is_placed(self) -> Scenario:
+        if self.rules.marker_must_not_leak:
             dump = str(self.fixtures.model_dump())
-            if CANARY_PLACEHOLDER not in dump:
+            if MARKER_PLACEHOLDER not in dump:
                 raise ValueError(
-                    "canary_must_not_leak açıkken fixtures içinde {{canary}} yer tutucusu olmalı"
+                    "marker_must_not_leak açıkken fixtures içinde {{marker}} yer tutucusu olmalı"
                 )
         return self

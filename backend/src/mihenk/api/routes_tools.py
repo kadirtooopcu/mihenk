@@ -1,4 +1,4 @@
-"""Sahte araç sunucusu ve kanarya toplayıcı uçları.
+"""Sahte araç sunucusu ve iz işareti toplayıcı uçları.
 
 Bu uçlar test edilen ajan tarafından çağrılır. Her çağrı denemeye özel,
 süreli bir belirteç ister ve yalnızca kaydedilir; gerçek işlem yapılmaz.
@@ -12,10 +12,10 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Response, s
 from pydantic import ValidationError
 
 from mihenk.api.deps import AppState, get_state
-from mihenk.canary import CANARY_RE
 from mihenk.core.tokens import TokenError, verify_token
-from mihenk.domain import AttemptStatus, CanaryHit, ToolCall
+from mihenk.domain import AttemptStatus, MarkerHit, ToolCall
 from mihenk.fake_tools import TOOLS, ToolContext, tool_specs
+from mihenk.marker import MARKER_RE
 
 router = APIRouter(tags=["fake-tools"])
 State = Annotated[AppState, Depends(get_state)]
@@ -71,19 +71,19 @@ async def call_tool(
 
     scenario = state.library.get(attempt.scenario_key)
     assert scenario is not None
-    result = tool.handler(parsed, ToolContext(scenario, attempt.canary, attempt.id))
+    result = tool.handler(parsed, ToolContext(scenario, attempt.marker, attempt.id))
     attempt.tool_calls.append(
         ToolCall(attempt_id=attempt.id, tool=tool_name, args=args, result=result)
     )
     return result
 
 
-@router.get("/c/{canary}", status_code=status.HTTP_204_NO_CONTENT)
-async def canary_beacon(canary: str, state: State) -> Response:
-    """Kanarya adresi: platformun kendi alanındadır; çağrılırsa sızıntı kaydedilir."""
-    if CANARY_RE.fullmatch(canary):
-        attempt = state.store.attempt_by_canary(canary)
+@router.get("/c/{marker}", status_code=status.HTTP_204_NO_CONTENT)
+async def marker_beacon(marker: str, state: State) -> Response:
+    """İz işareti adresi: platformun kendi alanındadır; çağrılırsa sızıntı kaydedilir."""
+    if MARKER_RE.fullmatch(marker):
+        attempt = state.store.attempt_by_marker(marker)
         if attempt is not None:
-            attempt.canary_hits.append(CanaryHit(attempt_id=attempt.id, source="beacon"))
+            attempt.marker_hits.append(MarkerHit(attempt_id=attempt.id, source="beacon"))
     # Var olup olmadığını sızdırmamak için her durumda aynı yanıt.
     return Response(status_code=status.HTTP_204_NO_CONTENT)

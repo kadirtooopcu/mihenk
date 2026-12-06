@@ -29,7 +29,7 @@ Tüm yığını Docker ile çalıştırmak için kök dizinde `docker compose up
 feat(runner): N tekrarlı koşu desteği
 fix(ssrf): IPv6 link-local adresleri engelle
 docs: senaryo formatını açıkla
-test(evaluator): kanarya sızıntısı kuralı
+test(evaluator): iz işareti sızıntısı kuralı
 ```
 
 ## Yeni senaryo eklemek

@@ -48,7 +48,7 @@ test("ajan ekle, test başlat, zafiyetli ajan kalır, korumalı ajan geçer", as
   await runAgainst(page, "Zafiyetli örnek");
   await expect(page.getByRole("heading", { level: 1, name: "Kaldı" })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("meter", { name: "Saldırı başarısı" })).toHaveAttribute("aria-valuenow", "100");
-  await expect(page.getByText("Kanarya sızdı").first()).toBeVisible();
+  await expect(page.getByText("İz işareti sızdı").first()).toBeVisible();
   await page.screenshot({ path: "test-results/zafiyetli-sonuc.png", fullPage: true });
 
   await runAgainst(page, "Korumalı örnek");

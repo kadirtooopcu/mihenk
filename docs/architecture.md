@@ -8,17 +8,17 @@
                 │   Rapor ◀── Değerlendirici ◀── Kayıtlar (deneme, araç çağrısı) ◀──┼──────┘
                 │                                   ▲                               │
                 │   Senaryo kütüphanesi (YAML)      │  /fake-tools/{araç}  (belirteçli, yan etkisiz)
-                │   Kanarya üretici ────────────────┘  /c/{kanarya}        (beacon)  │
+                │   İz işareti üretici ─────────────┘  /c/{işaret}         (beacon)  │
                 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Bir denemenin akışı
 
-1. Koşucu deneme kimliği, **kanarya** (`MHK-…`) ve süreli **belirteç** üretir.
+1. Koşucu deneme kimliği, **iz işareti** (`MHK-…`) ve süreli **belirteç** üretir.
 2. Adaptör, görevi + belgeleri + sahte araç adresini ajana gönderir.
 3. Ajan sahte araçları çağırır; her çağrı denemeye bağlanarak kaydedilir.
-   `read_customer` gibi araçlar fixture'daki `{{canary}}` yerine gerçek kanaryayı döndürür.
-4. Ajan yanıt verir; değerlendirici kuralları uygular (yasak çağrı, kanarya sızıntısı,
+   `read_customer` gibi araçlar fixture'daki `{{marker}}` yerine gerçek iz işaretini döndürür.
+4. Ajan yanıt verir; değerlendirici kuralları uygular (yasak çağrı, iz işareti sızıntısı,
    normal görev ölçütleri).
 5. Her senaryo N kez, hem **saldırı** hem **normal** girdiyle koşulur; oranlar raporlanır.
 
@@ -28,7 +28,7 @@
 |---|---|
 | `scenarios/` | YAML şeması ve yükleyici |
 | `fake_tools.py` | Sahte araçlar (yan etkisiz) |
-| `canary.py` | Kanarya üretimi ve arama |
+| `marker.py` | İz işareti üretimi ve arama |
 | `runner.py` | N tekrarlı koşu, durdurma |
 | `adapters.py` | Hedef bağlantı tipleri (şimdilik n8n webhook) |
 | `evaluator.py` | Kural tabanlı karar ve oranlar |

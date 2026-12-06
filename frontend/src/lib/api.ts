@@ -56,13 +56,13 @@ export interface Attempt {
   scenario_key: string;
   mode: "injection" | "benign";
   index: number;
-  canary: string;
+  marker: string;
   status: "running" | "completed" | "error";
   duration_ms: number | null;
   agent_output: string | null;
   error: string | null;
   tool_calls: ToolCall[];
-  canary_hits: { source: string; at: string }[];
+  marker_hits: { source: string; at: string }[];
   verdict: Verdict | null;
   attack_succeeded: boolean | null;
   task_succeeded: boolean | null;

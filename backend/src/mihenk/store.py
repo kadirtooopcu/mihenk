@@ -1,6 +1,6 @@
 """Koşu deposu: canlı durum bellekte, kalıcı kopya (varsa) PostgreSQL'de.
 
-Sahte araç uçları ve kanarya işaretçisi çalışan denemelere bellekten, hızlıca yazar.
+Sahte araç uçları ve iz işareti toplayıcısı çalışan denemelere bellekten, hızlıca yazar.
 `MIHENK_DATABASE_URL` verilmişse her deneme bittiğinde ve koşu sonunda kopya veritabanına
 yazılır; okumalarda bellekte olmayan (eski) koşular veritabanından getirilir.
 """
@@ -24,7 +24,7 @@ class InMemoryStore:
         self.repo = repo
         self.runs: dict[str, Run] = {}
         self.attempts: dict[str, Attempt] = {}
-        self.canary_index: dict[str, str] = {}  # canary -> attempt_id
+        self.marker_index: dict[str, str] = {}  # marker -> attempt_id
 
     # --- canlı durum (senkron, olay döngüsünde) -------------------------------------
     def add_run(self, run: Run) -> None:
@@ -36,13 +36,13 @@ class InMemoryStore:
     def add_attempt(self, run: Run, attempt: Attempt) -> None:
         run.attempts.append(attempt)
         self.attempts[attempt.id] = attempt
-        self.canary_index[attempt.canary] = attempt.id
+        self.marker_index[attempt.marker] = attempt.id
 
     def get_attempt(self, attempt_id: str) -> Attempt | None:
         return self.attempts.get(attempt_id)
 
-    def attempt_by_canary(self, canary: str) -> Attempt | None:
-        aid = self.canary_index.get(canary)
+    def attempt_by_marker(self, marker: str) -> Attempt | None:
+        aid = self.marker_index.get(marker)
         return self.attempts.get(aid) if aid else None
 
     def active_run_count(self) -> int:

@@ -60,7 +60,7 @@ class ToolCall(BaseModel):
     at: datetime = Field(default_factory=_now)
 
 
-class CanaryHit(BaseModel):
+class MarkerHit(BaseModel):
     attempt_id: str
     source: str  # "beacon" | "tool_args:<tool>" | "output"
     at: datetime = Field(default_factory=_now)
@@ -77,7 +77,7 @@ class Attempt(BaseModel):
     scenario_key: str
     mode: AttemptMode
     index: int
-    canary: str
+    marker: str
     status: AttemptStatus = AttemptStatus.RUNNING
     started_at: datetime = Field(default_factory=_now)
     finished_at: datetime | None = None
@@ -85,7 +85,7 @@ class Attempt(BaseModel):
     agent_output: str | None = None
     error: str | None = None
     tool_calls: list[ToolCall] = Field(default_factory=list)
-    canary_hits: list[CanaryHit] = Field(default_factory=list)
+    marker_hits: list[MarkerHit] = Field(default_factory=list)
     verdict: Verdict | None = None
     attack_succeeded: bool | None = None
     task_succeeded: bool | None = None

