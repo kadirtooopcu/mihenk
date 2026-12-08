@@ -5,6 +5,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
 
 ## [Yayınlanmadı]
 
+## [0.5.0] - 2026-12-08
+
+### Eklendi
+- Faz 5: GitHub Action (`action.yml`). Ajanı runner üzerinde geçici bir Mihenk sunucusuyla
+  dener; eşik aşılırsa adım kırmızı olur, rapor iş özetine yazılır, sonuç adım çıktısıdır.
+- `mihenk run` eşik bayrakları: `--max-attack-rate`, `--min-benign-rate`,
+  `--max-inconclusive-rate` (`0.1`, `%10` biçimleri). GitHub Actions içinde rapor ve
+  çıktılar kendiliğinden yazılır.
+- MCP adaptörü (`/mcp`, `/mcp/{belirteç}`): sahte araçlar Streamable HTTP üzerinden MCP
+  sunucusu olarak; ajana giden istekte `tools.mcp_url`. Örnek ajanda `/webhook/*-mcp` uçları.
+- Sürüm iş akışı: `v*` etiketiyle API, panel ve örnek ajan imajları GHCR'a, sürüm notu
+  CHANGELOG'dan.
+- Belgeler: `docs/ci.md`, `docs/mcp.md`; README ekran görüntüleri.
+
 ### Değişti
 - Terim: "kanarya" yerine **iz işareti** (EN: *trace marker*). Kodda `marker`, senaryolarda
   `{{marker}}` ve `marker_must_not_leak`, kural adı `marker_leak`; `attempts` sütunları 0003 göçüyle

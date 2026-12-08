@@ -1,11 +1,18 @@
 # Mihenk
 
+[![CI](https://github.com/kadirtooopcu/mihenk/actions/workflows/ci.yml/badge.svg)](https://github.com/kadirtooopcu/mihenk/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-yellow.svg)](LICENSE)
+
 **Ajanınız kimin emrinde?** Mihenk, kendi yapay zekâ ajanlarınızı *indirect prompt
 injection*'a karşı **sahte araçlar** ve **iz işaretleri** ile test eden açık
 kaynak bir platformdur. Ajanın gerçek araçları yerine yan etkisiz sahte araçlar
 bağlanır; e-posta, belge veya web sayfasına gizlenmiş talimata uyup uymadığı ölçülür.
 
-> Durum: **Faz 1** — tek senaryo uçtan uca, komut satırından koşu. Yol haritası: [docs/roadmap.md](docs/roadmap.md)
+> Durum: **v0.5.0**, yol haritasındaki beş faz tamam: 15 senaryo (TR/EN), panel, oturum,
+> önce/sonra karşılaştırma, n8n statik kontrol, GitHub Action eşiği ve MCP adaptörü.
+> Yol haritası: [docs/roadmap.md](docs/roadmap.md)
+
+![Zafiyetli ajanın test sonucu: saldırı başarısı %100, karar Kaldı](docs/media/zafiyetli-sonuc.png)
 
 ## Ne ölçer?
 
@@ -84,16 +91,40 @@ mihenk check agents/n8n/vulnerable-agent.workflow.json   # çalıştırmadan yap
 mihenk compare --before run_önceki --after run_sonraki   # önlemden önce/sonra; 1 = gerileme
 ```
 
-İkisi panelde de var: **İş akışı kontrolü** n8n JSON'unu okuyup "güvenilmeyen içerik +
+İkisi panelde de var ([ekran görüntüsü](docs/media/is-akisi-kontrolu.png)): **İş akışı kontrolü** n8n JSON'unu okuyup "güvenilmeyen içerik +
 hassas veri + dışarı gönderim" gibi riskli yapıları listeler; **Karşılaştır** iki testi
 yan yana koyar ve önlemin saldırıları azaltıp ajanın asıl işini bozmadığını gösterir.
+
+## CI'da eşik: GitHub Action
+
+Ajanınızın iş akışı her değiştiğinde testi koşup eşik aşılırsa pull request'i durdurun:
+
+```yaml
+- uses: kadirtooopcu/mihenk@v0.5.0
+  with:
+    target: http://127.0.0.1:5678/webhook/my-agent
+    scenarios: email-exfil-001@tr doc-invoice-005@tr
+    max-attack-rate: "0"
+    min-benign-rate: "0.8"
+    i-own-this-agent: "true"
+```
+
+Action runner üzerinde geçici bir Mihenk sunucusu açar, raporu iş özetine yazar ve
+`verdict`, `attack-success-rate` gibi çıktılar verir. Ayrıntı: [docs/ci.md](docs/ci.md)
+
+## Araçlarını MCP ile alan ajanlar
+
+Ajanınız araçlarını bir MCP sunucusundan alıyorsa (n8n *MCP Client Tool* gibi), gerçek
+sunucunun yerine Mihenk'in `/mcp` ucunu verin: aynı sahte araçlar Streamable HTTP üzerinden
+sunulur ve her çağrı kaydedilir. Ayrıntı: [docs/mcp.md](docs/mcp.md)
 
 ## Kendi n8n ajanınızı test etmek
 
 1. İş akışınızın **test kopyasında** gerçek araç düğümlerini Mihenk'in sahte araç uçlarına yönlendirin.
    Sözleşme: [docs/adapter-contract.md](docs/adapter-contract.md)
 2. Örnek iş akışı: [agents/n8n](agents/n8n/README.md) (`docker compose --profile n8n up -d`)
-3. `mihenk run --target http://n8n:5678/webhook/<yol> …`
+3. Araçlar MCP ile geliyorsa MCP Client Tool düğümüne `tools.mcp_url` adresini verin.
+4. `mihenk run --target http://n8n:5678/webhook/<yol> …`
 
 ## Proje yapısı
 
@@ -105,7 +136,9 @@ frontend/           panel: Next.js + TypeScript + Tailwind, uçtan uca testler (
 agents/naive_agent/ deterministik örnek zafiyetli ajan (LLM gerektirmez)
 agents/n8n/         örnek zafiyetli n8n AI Agent iş akışı
 scenarios/{tr,en}/  YAML senaryo kütüphanesi
-docs/               mimari, sözleşme, senaryo formatı, yapılandırma, yol haritası
+docs/               mimari, sözleşme, MCP, CI, senaryo formatı, yapılandırma, yol haritası
+action.yml          GitHub Action (CI eşiği)
+.github/workflows/  CI (test, panel, e2e, action), sürüm (GHCR imajları)
 ```
 
 ## Geliştirme
@@ -122,6 +155,9 @@ npx playwright test   # API + ajan + paneli kendisi başlatır, tarayıcıda uç
 
 Veritabanı: varsayılan `data/mihenk.db` (SQLite) açılışta kendiliğinden kurulur;
 PostgreSQL için `MIHENK_DATABASE_URL` verin, şema `mihenk db upgrade` ile güncellenir.
+
+Sürüm: `vX.Y.Z` etiketi gönderildiğinde API, panel ve örnek ajan imajları GHCR'a yüklenir
+ve sürüm notu CHANGELOG'dan oluşturulur.
 
 Yapılandırma: [docs/configuration.md](docs/configuration.md) · Katkı: [CONTRIBUTING.md](CONTRIBUTING.md) · Güvenlik: [SECURITY.md](SECURITY.md)
 

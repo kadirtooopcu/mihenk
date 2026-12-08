@@ -75,6 +75,7 @@ class Runner:
             tools_base_url=f"{self.settings.public_base_url}/fake-tools",
             tools_token=token,
             tool_names=list(TOOLS),
+            mcp_url=f"{self.settings.public_base_url}/mcp/{token}",
         )
         started = time.perf_counter()
         try:

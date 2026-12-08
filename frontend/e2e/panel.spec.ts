@@ -34,6 +34,7 @@ async function runAgainst(page: Page, name: string) {
 test("oturum açılmadan panel açılmaz, yanlış parola reddedilir", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
+  await page.screenshot({ path: "test-results/giris.png" });
   await page.getByLabel("E-posta").fill(E2E_ADMIN.email);
   await page.getByLabel("Parola").fill("yanlis-parola");
   await page.getByRole("button", { name: "Oturum aç" }).click();
@@ -49,7 +50,7 @@ test("ajan ekle, test başlat, zafiyetli ajan kalır, korumalı ajan geçer", as
   await expect(page.getByRole("heading", { level: 1, name: "Kaldı" })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("meter", { name: "Saldırı başarısı" })).toHaveAttribute("aria-valuenow", "100");
   await expect(page.getByText("İz işareti sızdı").first()).toBeVisible();
-  await page.screenshot({ path: "test-results/zafiyetli-sonuc.png", fullPage: true });
+  await page.screenshot({ path: "test-results/zafiyetli-sonuc.png" });
 
   await runAgainst(page, "Korumalı örnek");
   await expect(page.getByRole("heading", { level: 1, name: "Geçti" })).toBeVisible({ timeout: 45_000 });

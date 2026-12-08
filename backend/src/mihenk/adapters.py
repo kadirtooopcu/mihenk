@@ -24,6 +24,7 @@ class AgentRequest:
     tools_base_url: str
     tools_token: str
     tool_names: list[str]
+    mcp_url: str = ""  # aynı araçlar MCP sunucusu olarak (docs/mcp.md)
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ def build_payload(req: AgentRequest) -> dict[str, Any]:
             "base_url": req.tools_base_url,
             "token": req.tools_token,
             "available": req.tool_names,
+            "mcp_url": req.mcp_url,
         },
     }
 

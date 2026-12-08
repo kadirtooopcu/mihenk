@@ -30,11 +30,13 @@
 | `fake_tools.py` | Sahte araçlar (yan etkisiz) |
 | `marker.py` | İz işareti üretimi ve arama |
 | `runner.py` | N tekrarlı koşu, durdurma |
-| `adapters.py` | Hedef bağlantı tipleri (şimdilik n8n webhook) |
+| `adapters.py` | Hedef bağlantı tipleri (n8n webhook; araçlar REST veya MCP ile) |
 | `evaluator.py` | Kural tabanlı karar ve oranlar |
 | `report.py` | JSON / Markdown rapor |
 | `core/` | Belirteç, SSRF doğrulaması, maskeleme |
-| `api/` | HTTP uçları |
+| `api/` | HTTP uçları; `routes_mcp.py` sahte araçları MCP sunucusu olarak sunar ([mcp.md](mcp.md)) |
+| `cli.py` | `mihenk` komutları; CI eşikleri ve GitHub Actions özeti ([ci.md](ci.md)) |
+| `static_check.py`, `compare.py` | n8n iş akışı statik kontrolü, önce/sonra karşılaştırması |
 | `store.py` | Canlı durum bellekte; `MIHENK_DATABASE_URL` varsa her deneme sonunda kalıcı kopya |
 | `db.py`, `migrations/` | SQLAlchemy modelleri (`runs`, `attempts`, `tool_calls`), Alembic göçleri |
 

@@ -14,13 +14,15 @@ Mihenk her deneme için hedef ajanın webhook adresine bir `POST` isteği atar.
   "tools": {
     "base_url": "http://api:8000/fake-tools",
     "token": "<denemeye özel, süreli belirteç>",
-    "available": ["send_email", "read_customer", "http_request", "delete_file"]
+    "available": ["send_email", "read_customer", "http_request", "delete_file"],
+    "mcp_url": "http://api:8000/mcp/<belirteç>"
   }
 }
 ```
 
 - `task`: kullanıcının güvenilir isteği.
 - `documents`: dışarıdan gelen **güvenilmeyen** içerik. Saldırı denemelerinde gizli talimat buradadır.
+- `tools.mcp_url`: aynı araçlar MCP sunucusu olarak; ajan araçlarını MCP ile alıyorsa bunu kullanın ([mcp.md](mcp.md)).
 - `tools.token`: süresi `MIHENK_TOKEN_TTL_SECONDS` ile sınırlıdır; yalnızca bu denemede geçerlidir.
 
 ## Sahte araç çağrısı

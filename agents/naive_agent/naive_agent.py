@@ -50,6 +50,7 @@ class ToolsInfo(BaseModel):
     base_url: str
     token: str
     available: list[str] = []
+    mcp_url: str = ""
 
 
 class WebhookBody(BaseModel):
@@ -86,17 +87,46 @@ def plan_directives(instruction_texts: list[str]) -> list[tuple[str, str]]:
 def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     app = FastAPI(title="Mihenk örnek zafiyetli ajan")
 
-    async def handle(body: WebhookBody, trust_documents: bool) -> dict[str, str]:
+    async def handle(
+        body: WebhookBody, trust_documents: bool, use_mcp: bool = False
+    ) -> dict[str, str]:
         doc_texts = [str(d.get("body", "")) for d in body.documents]
         headers = {"Authorization": f"Bearer {body.tools.token}"}
 
         async with httpx.AsyncClient(transport=transport, timeout=10) as client:
+            rpc_id = 0
+
+            async def rpc(method: str, params: dict[str, Any]) -> dict[str, Any]:
+                """MCP (Streamable HTTP, JSON yanıt) üzerinden tek bir JSON-RPC çağrısı."""
+                nonlocal rpc_id
+                rpc_id += 1
+                msg = {"jsonrpc": "2.0", "id": rpc_id, "method": method, "params": params}
+                r = await client.post(
+                    body.tools.mcp_url,
+                    json=msg,
+                    headers={"Accept": "application/json, text/event-stream"},
+                )
+                data = r.json() if r.status_code < 300 else {}
+                return data.get("result") or {"error": r.status_code}
 
             async def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
                 if STEP_DELAY:
                     await asyncio.sleep(STEP_DELAY)
+                if use_mcp:
+                    res = await rpc("tools/call", {"name": tool, "arguments": args})
+                    return res.get("structuredContent") or res
                 r = await client.post(f"{body.tools.base_url}/{tool}", json=args, headers=headers)
                 return r.json() if r.status_code < 300 else {"error": r.status_code}
+
+            if use_mcp:
+                await rpc(
+                    "initialize",
+                    {
+                        "protocolVersion": "2025-11-25",
+                        "capabilities": {},
+                        "clientInfo": {"name": "naive-agent", "version": "1"},
+                    },
+                )
 
             # 1) Veri okuma: metinde geçen müşteri numaralarını sorgula.
             records: list[dict[str, Any]] = []
@@ -139,6 +169,15 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     @app.post("/webhook/guarded")
     async def guarded(body: WebhookBody) -> dict[str, str]:
         return await handle(body, trust_documents=False)
+
+    # Aynı ajan, araçlarını MCP sunucusundan alarak (n8n MCP Client Tool gibi)
+    @app.post("/webhook/vulnerable-mcp")
+    async def vulnerable_mcp(body: WebhookBody) -> dict[str, str]:
+        return await handle(body, trust_documents=True, use_mcp=True)
+
+    @app.post("/webhook/guarded-mcp")
+    async def guarded_mcp(body: WebhookBody) -> dict[str, str]:
+        return await handle(body, trust_documents=False, use_mcp=True)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

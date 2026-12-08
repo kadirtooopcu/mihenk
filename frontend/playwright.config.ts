@@ -24,6 +24,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PANEL_PORT}`,
     trace: "off",
+    // MIHENK_RECORD_VIDEO=1 ile her testin videosu test-results/ altına kaydedilir (demo için).
+    video: process.env.MIHENK_RECORD_VIDEO ? { mode: "on", size: { width: 1280, height: 720 } } : "off",
     locale: "tr-TR",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

@@ -25,6 +25,11 @@ mihenk run --api http://localhost:8000 \
   --scenario email-exfil-001@tr --repeat 5 --i-own-this-agent
 ```
 
+## Araçları MCP ile veren ajanlar
+
+Ajanınız araçları **MCP Client Tool** düğümüyle alıyorsa, düğümün *Endpoint* alanını
+`{{ $('Webhook').item.json.body.tools.mcp_url }}` yapın. Ayrıntı: [docs/mcp.md](../../docs/mcp.md)
+
 ## Güvenlik notu
 
 Bu iş akışında yalnızca Mihenk'in **sahte** araç uçları vardır. Kendi
